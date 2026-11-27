@@ -29,3 +29,8 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Claude Code (local agent files, never committed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
