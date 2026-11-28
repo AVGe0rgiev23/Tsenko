@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data (downloaded archives, extracted CSVs, database files)
+data/raw/
+data/extracted/
+*.duckdb
+*.duckdb.wal
+
+# Receipt uploads
+uploads/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (local agent files, never committed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
