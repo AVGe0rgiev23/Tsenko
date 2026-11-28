@@ -12,11 +12,13 @@ from .receipt_models import MatchCandidate, Receipt, ReceiptLine
 
 _STREET = re.compile(r"\b(?:ул(?:ица)?|бул(?:евард)?)(?:\.\s*|\s+)([^,;]+)", re.IGNORECASE)
 _HOUSE_NUMBER = re.compile(r"(?<!\w)(\d+[а-яa-z]?)(?!\w)", re.IGNORECASE)
+_JK = re.compile(r"\bж к\b")
 _CITY_PREFIX = re.compile(r"^(?:гр|град|с|село)\s+", re.IGNORECASE)
 
 
 def _words(text: str) -> str:
-    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
+    words = " ".join(re.findall(r"[^\W_]+", text.casefold()))
+    return _JK.sub("жк", words)  # "ж.к." and "жк." are the same word
 
 
 def _address(text: str) -> tuple[str, str | None] | None:
@@ -26,6 +28,14 @@ def _address(text: str) -> tuple[str, str | None] | None:
     text = street[1]
     number = _HOUSE_NUMBER.search(text)
     return (_words(text[:number.start()]), number[1].casefold()) if number else (_words(text), None)
+
+
+def _place(store_name: str) -> str | None:
+    """The neighbourhood or street after the last "/" in a KZP store name, as words."""
+    if "/" not in store_name:
+        return None
+    place = _words(store_name.rsplit("/", 1)[1])
+    return place if len(place.split()) >= 2 else None  # one word ("Бургас") says too little
 
 
 def _find_store(receipt: Receipt) -> dict[str, str] | None:
@@ -47,7 +57,13 @@ def _find_store(receipt: Receipt) -> dict[str, str] | None:
         candidates = [store for store in candidates if _address(store["name"]) == address]
     elif len(candidates) > 1:
         raw = f" {_words(store_raw)} "
-        candidates = [store for store in candidates if f" {_words(store['name'])} " in raw]
+        by_name = [store for store in candidates if f" {_words(store['name'])} " in raw]
+        if len(by_name) != 1:
+            # KZP names like "244 - Бургас/ж.к. Братя Миладинови" rarely appear whole on the
+            # receipt ("Лидл Бургас 0244 ... жк.\"Братя Миладинови\""). Match the part after "/".
+            by_name = [store for store in candidates
+                       if (place := _place(store["name"])) and f" {place} " in raw]
+        candidates = by_name
     if len(candidates) != 1:
         return None
 
