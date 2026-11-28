@@ -52,6 +52,11 @@ _DATE_PATTERNS = (
 )
 
 _CITY = re.compile(r"(?:гр\.|град|с\.)\s*([А-ЯA-Z][\w-]+)", re.IGNORECASE)
+_CARD_NUMBER = re.compile(r"(?<![0-9])(?:[0-9][ -]?){12,18}[0-9](?![ -]?[0-9])")
+
+
+def _receipt_text(value: Any) -> str:
+    return _CARD_NUMBER.sub("[скрит номер]", str(value or "").strip())
 
 
 def detect_chain(store_name: str | None) -> str | None:
@@ -101,7 +106,9 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
     review: list[ReviewItem] = []
     lines: list[ReceiptLine] = []
 
-    store_name = raw.get("store_name") or None
+    store_name = _receipt_text(raw.get("store_name"))
+    store_address = _receipt_text(raw.get("store_address"))
+    city = _receipt_text(raw.get("city"))
     chain = detect_chain(store_name)
     if chain is None:
         review.append(ReviewItem(reason="веригата на магазина не е разпозната"))
@@ -132,7 +139,7 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
             lines.append(
                 ReceiptLine(
                     line_no=line_no,
-                    name_raw=str(item.get("text", "")).strip() or "?",
+                    name_raw=_receipt_text(item.get("text")) or "?",
                     qty=_parse_qty(item.get("qty", "1")),
                     unit="kg" if item.get("unit") == "kg" else "pcs",
                     unit_price_cents=parse_price_cents(str(item.get("unit_price", ""))),
@@ -140,21 +147,21 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
                 )
             )
         except (ValueError, InvalidOperation, TypeError, AttributeError):
-            text = item.get("text") if isinstance(item, dict) else None
+            text = _receipt_text(item.get("text")) if isinstance(item, dict) else ""
             review.append(
                 ReviewItem(line_no=line_no, reason=f"редът не се чете: {text or '?'}")
             )
 
     for note in raw.get("unreadable") or []:
-        review.append(ReviewItem(reason=f"не се чете: {note}"))
+        review.append(ReviewItem(reason=f"не се чете: {_receipt_text(note)}"))
 
     if not lines:
         review.append(ReviewItem(reason="не са намерени продукти"))
 
     return Receipt(
         chain=chain,
-        store_raw=" ".join(p for p in (store_name, raw.get("store_address")) if p) or None,
-        city_raw=(str(raw.get("city")).strip() or None) if raw.get("city") else parse_city(raw.get("store_address")),
+        store_raw=" ".join(p for p in (store_name, store_address) if p) or None,
+        city_raw=city or parse_city(store_address),
         date=receipt_date,
         lines=tuple(lines),
         total_cents=total_cents,
