@@ -42,6 +42,12 @@ class PriceIngestionTests(unittest.TestCase):
 
             with duckdb.connect(str(database), read_only=True, config={"threads": 4}) as connection:
                 self.assertEqual(connection.execute("SELECT count(*) FROM prices").fetchone(), (1,))
+                category_codes = connection.execute("SELECT code FROM categories ORDER BY code").fetchall()
+                self.assertEqual([code for (code,) in category_codes], list(range(1, 102)))
+                self.assertEqual(
+                    connection.execute("SELECT name FROM categories WHERE code = 12").fetchone(),
+                    ("Краве масло от 125 г до 250 г",),
+                )
 
             with patch.object(prices, "DATABASE_PATH", database):
                 price = prices.get_price("Billa", "Billa Burgas", "001", day)

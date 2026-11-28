@@ -10,6 +10,7 @@ DATABASE_PATH = Path(os.environ.get("TSENKO_DATABASE", DATA_DIR / "prices.duckdb
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS loaded_days (date DATE PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS settlements (code VARCHAR PRIMARY KEY, name VARCHAR NOT NULL);
+CREATE TABLE IF NOT EXISTS categories (code INTEGER PRIMARY KEY, name VARCHAR NOT NULL);
 CREATE TABLE IF NOT EXISTS reports (
     date DATE, chain VARCHAR, source_file VARCHAR,
     PRIMARY KEY (date, chain, source_file)
@@ -32,5 +33,6 @@ def initialize_database(connection: DuckDBPyConnection) -> None:
     with connection.cursor() as cursor:
         cursor.begin()
         cursor.execute(SCHEMA)
+        cursor.execute((DATA_DIR / "seed_categories.sql").read_text(encoding="utf-8"))
         cursor.execute((DATA_DIR / "seed_staples.sql").read_text(encoding="utf-8"))
         cursor.commit()
