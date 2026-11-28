@@ -15,7 +15,7 @@ from zipfile import ZipFile
 
 import duckdb
 
-from data.database import DATABASE_PATH, DATA_DIR, SCHEMA
+from data.database import DATABASE_PATH, DATA_DIR, initialize_database
 
 
 FIRST_DAY = date(2025, 11, 1)
@@ -176,7 +176,7 @@ def main() -> None:
 
     args.database.parent.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(args.database), config={"threads": 4}) as connection:
-        connection.execute(SCHEMA)
+        initialize_database(connection)
         ekatte = args.raw_dir / "ekatte.json"
         if not args.local_only:
             download(EKATTE_URL, ekatte)
