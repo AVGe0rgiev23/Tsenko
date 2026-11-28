@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from backend.app.repositories.prices import list_cities
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -31,3 +33,8 @@ app.add_middleware(
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/cities")
+def cities() -> list[dict[str, str]]:
+    return list_cities()
