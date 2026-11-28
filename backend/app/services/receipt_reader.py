@@ -15,7 +15,8 @@ from .receipt_models import Receipt, ReceiptLine, ReviewItem, parse_price_cents
 # What the model must return. Kept here so the prompt and the parser agree.
 RAW_SCHEMA_EXAMPLE = {
     "store_name": "КАУФЛАНД БЪЛГАРИЯ ЕООД ЕНД КО КД",
-    "store_address": "гр. Бургас, ул. ...",
+    "store_address": "Хипермаркет Кауфланд Бургас-Меден рудник, ул. Отец Матей Миткалото 45",
+    "city": "Бургас",
     "date": "28.11.2026",
     "lines": [
         {"text": "КР.МАСЛО ПРЕЗ.125Г", "qty": "1", "unit": "pcs",
@@ -153,7 +154,7 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
     return Receipt(
         chain=chain,
         store_raw=" ".join(p for p in (store_name, raw.get("store_address")) if p) or None,
-        city_raw=parse_city(raw.get("store_address")),
+        city_raw=(str(raw.get("city")).strip() or None) if raw.get("city") else parse_city(raw.get("store_address")),
         date=receipt_date,
         lines=tuple(lines),
         total_cents=total_cents,

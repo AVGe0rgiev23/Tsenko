@@ -42,6 +42,30 @@ class GeminiClientTest(unittest.TestCase):
         self.assertIn("JSON", text["text"])
         self.assertEqual(seen["body"]["generationConfig"]["responseMimeType"], "application/json")
 
+    def test_busy_model_falls_back_to_the_next(self):
+        tried = []
+
+        def handler(request):
+            model = request.url.path.split("/models/")[1].split(":")[0]
+            tried.append(model)
+            return httpx.Response(503, json={}) if model == "first" else reply('{"ok": true}')
+
+        c = GeminiAIClient(api_key="k", model="first,second", http=httpx.Client(transport=httpx.MockTransport(handler)))
+        self.assertEqual(json.loads(c.choose_match("q")), {"ok": True})
+        self.assertEqual(tried, ["first", "second"])
+
+    def test_bad_key_does_not_try_other_models(self):
+        tried = []
+
+        def handler(request):
+            tried.append(1)
+            return httpx.Response(403, json={})
+
+        c = GeminiAIClient(api_key="k", model="a,b", http=httpx.Client(transport=httpx.MockTransport(handler)))
+        with self.assertRaises(AIUnavailable):
+            c.choose_match("q")
+        self.assertEqual(len(tried), 1)
+
     def test_quota_and_server_errors_become_unavailable(self):
         for status in (429, 500, 403):
             with self.subTest(status=status), self.assertRaises(AIUnavailable):
@@ -73,7 +97,8 @@ class FactoryTest(unittest.TestCase):
     def test_gemini_default_model(self):
         c = make_ai_client("gemini", "k", "")
         self.assertIsInstance(c, GeminiAIClient)
-        self.assertEqual(c.model, DEFAULT_GEMINI_MODEL)
+        self.assertEqual(",".join(c.models), DEFAULT_GEMINI_MODEL)
+        self.assertEqual(c.model, "gemini-3.1-flash-lite")
 
 
 class ParseReplyTest(unittest.TestCase):

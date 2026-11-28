@@ -53,15 +53,21 @@ class GeminiAIClient:
 
     BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
-    def __init__(self, api_key: str, model: str, timeout_s: float = 45.0, http: httpx.Client | None = None):
+    # Free-tier models get "high demand" 503s; on those, the next model is tried.
+    RETRY_NEXT_MODEL = {429, 500, 502, 503, 504}
+
+    def __init__(self, api_key: str, model: str | list[str], timeout_s: float = 15.0, http: httpx.Client | None = None):
         self.api_key = api_key
-        self.model = model
+        self.models = [m.strip() for m in (model.split(",") if isinstance(model, str) else model) if m.strip()]
         self._http = http or httpx.Client(timeout=timeout_s)
 
+    @property
+    def model(self) -> str:
+        return self.models[0] if self.models else ""
+
     def _generate(self, parts: list[dict], max_tokens: int) -> str:
-        if not self.api_key or not self.model:
+        if not self.api_key or not self.models:
             raise AIUnavailable("AI_API_KEY or AI_MODEL is missing")
-        url = f"{self.BASE_URL}/models/{self.model}:generateContent"
         body = {
             "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {
@@ -70,14 +76,25 @@ class GeminiAIClient:
                 "maxOutputTokens": max_tokens,
             },
         }
-        try:
-            res = self._http.post(url, json=body, headers={"x-goog-api-key": self.api_key})
-        except httpx.HTTPError as exc:
-            raise AIUnavailable(type(exc).__name__) from exc
-        if res.status_code != 200:
-            # 429 = free quota used up, 5xx = provider down, 400/403 = bad key or model.
-            raise AIUnavailable(f"gemini HTTP {res.status_code}")
-        data = res.json()
+        failures = []
+        for model in self.models:
+            url = f"{self.BASE_URL}/models/{model}:generateContent"
+            try:
+                res = self._http.post(url, json=body, headers={"x-goog-api-key": self.api_key})
+            except httpx.HTTPError as exc:
+                failures.append(f"{model}: {type(exc).__name__}")
+                continue
+            if res.status_code in self.RETRY_NEXT_MODEL:
+                failures.append(f"{model}: HTTP {res.status_code}")
+                continue
+            if res.status_code != 200:
+                # 400/403/404: bad key or model name; another model will not help.
+                raise AIUnavailable(f"gemini {model} HTTP {res.status_code}")
+            return self._text(res.json())
+        raise AIUnavailable("all models busy: " + "; ".join(failures))
+
+    @staticmethod
+    def _text(data: dict) -> str:
         candidates = data.get("candidates") or []
         if not candidates:
             raise ValueError("no candidates (blocked or empty reply)")
@@ -102,8 +119,12 @@ class GeminiAIClient:
         return self._generate([{"text": prompt}], max_tokens=1024)
 
 
-# Verify the current free model name in Google AI Studio; override with AI_MODEL.
-DEFAULT_GEMINI_MODEL = "gemini-flash-latest"
+# Measured on the real Kaufland test receipt (28.11.2026): gemini-3.1-flash-lite,
+# gemini-3.5-flash-lite and gemini-flash-lite-latest read 5/5 lines, the date and
+# the total correctly in 2-5 s. gemini-3.5-flash was also correct but took 104 s;
+# gemini-flash-latest and gemini-3.8-flash were overloaded (503); gemini-2.5-flash
+# is closed to new users. Tried in order; override with AI_MODEL (comma-separated).
+DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-flash-lite-latest"
 
 
 def make_ai_client(provider: str, api_key: str, model: str) -> AIClient:
