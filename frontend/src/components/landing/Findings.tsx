@@ -215,7 +215,7 @@ function BillaBar() {
           <GrowBar fraction={1} className="bg-accent" delay={0.3} />
         </div>
         <div style={{ width: `${(cheaperInBurgas / total) * 100}%` }}>
-          <GrowBar fraction={1} className="bg-fg" delay={0.7} />
+          <GrowBar fraction={1} className="bg-cool" delay={0.7} />
         </div>
         <div style={{ width: `${Math.max(0.4, (pricierInBurgas / total) * 100)}%` }}>
           <GrowBar fraction={1} className="bg-hot" delay={1} />
@@ -223,7 +223,7 @@ function BillaBar() {
       </div>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
         <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-accent" />{num(same)} еднакви</li>
-        <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-fg" />{num(cheaperInBurgas)} по-евтини в Бургас</li>
+        <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cool" />{num(cheaperInBurgas)} по-евтини в Бургас</li>
         <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-hot" />{pricierInBurgas} по-скъп в Бургас</li>
       </ul>
     </div>

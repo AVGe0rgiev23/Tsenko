@@ -36,7 +36,7 @@ export function Hero() {
             Отворени данни на КЗП · обновяват се всеки ден
           </motion.p>
 
-          <h1 className="text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[80px]">
+          <h1 className="text-[42px] font-extrabold [font-variant-numeric:proportional-nums] leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[80px]">
             <RevealWords text={"Държавата събира 1,1 милиона цени всеки ден."} className="block" />
             <RevealWords
               text="Никой не ги проверява."
@@ -177,7 +177,7 @@ function ButterScale() {
 
         {/* dots */}
         <motion.span
-          className="absolute top-[56px] h-[22px] w-[22px] -translate-x-1/2 rounded-full bg-fg"
+          className="absolute top-[56px] h-[22px] w-[22px] -translate-x-1/2 rounded-full bg-cool"
           style={{ left: `${a}%` }}
           variants={{ hidden: { scale: 0 }, shown: { scale: 1 } }}
           transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.5 }}

@@ -15,6 +15,7 @@
   --color-accent: var(--c-accent);
   --color-on-accent: var(--c-on-accent);
   --color-hot: var(--c-hot);
+  --color-cool: var(--c-cool);
   --font-sans: var(--font-manrope), system-ui, sans-serif;
 }
 

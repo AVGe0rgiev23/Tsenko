@@ -128,8 +128,8 @@ function Panel({
 
 function Phone({ children }: { children: ReactNode }) {
   return (
-    <div className="relative h-[480px] w-[236px] rounded-[42px] border-[9px] border-[#05070B] bg-bg shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-line lg:h-[560px] lg:w-[276px]">
-      <div className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-[#05070B]" aria-hidden="true" />
+    <div className="relative h-[480px] w-[236px] rounded-[42px] border-[9px] border-black bg-bg shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-line lg:h-[560px] lg:w-[276px]">
+      <div className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" aria-hidden="true" />
       <div className="flex h-full flex-col gap-4 overflow-hidden rounded-[33px] px-4 pb-4 pt-10 text-fg">{children}</div>
     </div>
   );
@@ -154,7 +154,7 @@ function BasketScreen() {
       <div className="relative mt-2 h-14">
         <div className="absolute left-[12%] right-[12%] top-1 h-3 rounded-t border-2 border-b-0 border-accent" />
         <div className="absolute inset-x-0 top-[22px] h-0.5 bg-line" />
-        <span className="absolute left-[12%] top-[17px] h-3 w-3 -translate-x-1/2 rounded-full bg-fg" />
+        <span className="absolute left-[12%] top-[17px] h-3 w-3 -translate-x-1/2 rounded-full bg-cool" />
         <span className="absolute left-[88%] top-[17px] h-3 w-3 -translate-x-1/2 rounded-full bg-hot" />
         <span className="absolute left-0 top-9 text-[11px] font-extrabold">{eur(butter.low.price)} €</span>
         <span className="absolute right-0 top-9 text-[11px] font-extrabold text-hot">{eur(butter.high.price)} €</span>

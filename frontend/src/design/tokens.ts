@@ -4,28 +4,38 @@
 // (see themeCss below), and the future Expo app can import the same object.
 // Dark is the default; light is applied automatically via prefers-color-scheme.
 
+// Palette from the avatar designer (coolors): 434747 000000 98AF61 C0D9D3 FFFFFF
+// 9EA7A6 626862 221F1D B0CA6F D8E9B5. Values marked "derived" are darker/lighter
+// steps of those colours, needed for contrast. `hot` (overpaying) is the one colour
+// not in the palette: a muted terracotta chosen to sit with the olive greens.
+// Every text colour here passes WCAG AA (≥ 4.5:1) on both bg and surface.
 export const colors = {
   dark: {
-    bg: "#0D1017",
-    surface: "#171C27",
-    line: "#262D3B",
-    fg: "#EEF1F7",
-    muted: "#98A1B3",
-    accent: "#7C9BFF", // brand accent: links, primary button, the scale bracket
-    onAccent: "#0D1017",
-    hot: "#FF8A6B", // overpaying / price higher than reported
+    bg: "#221F1D",
+    surface: "#2C2A28", // derived: between 221F1D and 434747
+    line: "#434747",
+    fg: "#FFFFFF",
+    muted: "#9EA7A6",
+    accent: "#B0CA6F", // brand: buttons, links, the scale bracket, big numbers
+    onAccent: "#221F1D",
+    cool: "#C0D9D3", // cheapest / fine
+    hot: "#E0805F", // overpaying / price higher than reported (not in the palette)
   },
   light: {
-    bg: "#F4F6FA",
-    surface: "#FFFFFF",
-    line: "#D9DEE8",
-    fg: "#10141C",
-    muted: "#586176",
-    accent: "#2F55D4",
+    bg: "#FFFFFF",
+    surface: "#F1F6E6", // derived from D8E9B5
+    line: "#C0D9D3",
+    fg: "#221F1D",
+    muted: "#626862",
+    accent: "#5A6E2C", // derived: darker 98AF61, readable on white
     onAccent: "#FFFFFF",
-    hot: "#C2401F",
+    cool: "#3F6B63", // derived: darker C0D9D3
+    hot: "#B5502F",
   },
 } as const;
+
+/** Device frame / pure black from the palette. */
+export const ink = "#000000";
 
 export type ColorToken = keyof (typeof colors)["dark"];
 
