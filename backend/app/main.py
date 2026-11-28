@@ -8,6 +8,8 @@ from backend.app.api.basket import router as basket_router
 from backend.app.api.errors import install_error_handlers
 from backend.app.repositories.prices import list_cities
 
+from .api import audit, receipt
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -31,6 +33,8 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-Device-Id"],
 )
 install_error_handlers(app)
+app.include_router(receipt.router)
+app.include_router(audit.router)
 
 
 @app.get("/health")
