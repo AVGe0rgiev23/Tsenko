@@ -59,8 +59,8 @@ class ReceiptApiTest(unittest.TestCase):
     def tearDown(self):
         app.dependency_overrides = {}
 
-    def post(self, data=JPEG, headers=None):
-        return self.client.post("/receipt", files={"photo": ("r.jpg", data, "application/octet-stream")}, headers=headers or {})
+    def post(self, data=JPEG, headers=None, path="/receipt"):
+        return self.client.post(path, files={"photo": ("r.jpg", data, "application/octet-stream")}, headers=headers or {})
 
     def test_happy_path_returns_frontend_shape_in_euros(self):
         res = self.post()
@@ -79,6 +79,25 @@ class ReceiptApiTest(unittest.TestCase):
         body = self.post().json()
         self.assertTrue(body["needs_review"])
         self.assertEqual(body["lines"][0]["status"], "not_found")
+
+    def test_evidence_returns_png_without_repeating_cached_ai_call(self):
+        self.assertEqual(self.post().status_code, 200)
+        calls = self.ai.calls
+        response = self.post(path="/receipt?format=png")
+        self.assertEqual(response.status_code, 200, response.text if response.is_error else "")
+        self.assertEqual(response.headers["Content-Type"], "image/png")
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        with Image.open(io.BytesIO(response.content)) as card:
+            self.assertEqual(card.format, "PNG")
+            self.assertEqual(card.size[0], 960)
+            self.assertGreater(card.size[1], 800)
+        self.assertEqual(self.ai.calls, calls)
+
+    def test_evidence_requires_a_source_backed_match(self):
+        app.dependency_overrides[receipt_api.get_comparer] = lambda: receipt_api.not_compared
+        response = self.post(path="/receipt?format=png")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["error"], "bad_request")
 
     def test_rejects_non_images_by_content(self):
         res = self.post(b"%PDF-1.4 hello")
