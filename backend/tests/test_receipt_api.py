@@ -1,5 +1,7 @@
 import io
 import unittest
+from tempfile import SpooledTemporaryFile
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -111,8 +113,29 @@ class ReceiptApiTest(unittest.TestCase):
         self.assertIn("HEIC", res.json()["message"])
 
     def test_too_large(self):
-        res = self.post(b"\xff\xd8\xff" + b"\x00" * (10 * 1024 * 1024))
-        self.assertEqual(res.status_code, 413)
+        for size in (10 * 1024 * 1024, 11 * 1024 * 1024):
+            with self.subTest(size=size):
+                response = self.post(b"\xff\xd8\xff" + b"\x00" * size)
+                self.assertEqual(response.status_code, 413)
+        self.assertEqual(self.ai.calls, 0)
+
+    def test_receipt_upload_stays_in_memory(self):
+        photo = JPEG + b"\x00" * (2 * 1024 * 1024)
+        with patch.object(SpooledTemporaryFile, "rollover", side_effect=AssertionError("photo reached disk")):
+            self.assertEqual(self.post(photo).status_code, 200)
+
+    def test_card_like_numbers_are_not_returned_or_cached(self):
+        card_like_number = "0000 0000 0000 0000"
+        self.ai.receipt = {
+            **GOOD_RAW,
+            "lines": [{**GOOD_RAW["lines"][0], "text": f"Масло {card_like_number}"}, *GOOD_RAW["lines"][1:]],
+            "unreadable": [f"Данни за плащане {card_like_number}"],
+        }
+        for response in (self.post(), self.post()):
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn(card_like_number, response.text)
+            self.assertIn("[скрит номер]", response.text)
+        self.assertEqual(self.ai.calls, 1)
 
     def test_missing_photo_is_bad_request(self):
         res = self.client.post("/receipt")

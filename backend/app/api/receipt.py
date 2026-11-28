@@ -8,10 +8,12 @@ from functools import lru_cache, partial
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Request, UploadFile
+from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from starlette.datastructures import UploadFile
+from starlette.formparsers import MultiPartException, MultiPartParser
 
 from ..repositories import prices
 from ..services.ai_client import AIClient, AIUnavailable, make_ai_client
@@ -24,6 +26,7 @@ from ..services.receipt_evidence import EvidenceUnavailable, render_evidence
 from .errors import ApiError
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
+MAX_MULTIPART_BYTES = MAX_PHOTO_BYTES + 64 * 1024
 
 router = APIRouter()
 limiter = RateLimiter(per_minute=10, daily_cap=500)
@@ -80,8 +83,44 @@ def _is_heic(head: bytes) -> bool:
     return head[4:8] == b"ftyp" and head[8:12] in (b"heic", b"heix", b"mif1", b"msf1", b"hevc")
 
 
-async def _read_limited(photo: UploadFile) -> bytes:
-    data = await photo.read(MAX_PHOTO_BYTES + 1)
+class ReceiptFormTooLarge(MultiPartException):
+    pass
+
+
+class ReceiptFormParser(MultiPartParser):
+    # Starlette renamed this setting in 0.46. Both names keep supported
+    # versions from spooling a bounded receipt request to disk.
+    max_file_size = spool_max_size = MAX_MULTIPART_BYTES + 1
+
+
+async def _read_limited(request: Request) -> bytes:
+    content_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if content_type != "multipart/form-data":
+        raise ApiError("bad_request", "Липсва снимка.")
+
+    async def limited_stream():
+        size = 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > MAX_MULTIPART_BYTES:
+                raise ReceiptFormTooLarge("Receipt body limit exceeded")
+            yield chunk
+
+    parser = ReceiptFormParser(request.headers, limited_stream(), max_files=1, max_fields=0)
+    try:
+        form = await parser.parse()
+    except ReceiptFormTooLarge as exc:
+        raise ApiError("photo_too_large") from exc
+    except MultiPartException as exc:
+        raise ApiError("bad_request") from exc
+
+    try:
+        photo = form.get("photo")
+        if not isinstance(photo, UploadFile):
+            raise ApiError("bad_request", "Липсва снимка.")
+        data = await photo.read(MAX_PHOTO_BYTES + 1)
+    finally:
+        await form.close()
     if len(data) > MAX_PHOTO_BYTES:
         raise ApiError("photo_too_large")
     if not data:
@@ -89,10 +128,21 @@ async def _read_limited(photo: UploadFile) -> bytes:
     return data
 
 
-@router.post("/receipt", responses={200: {"content": {"image/png": {}}}})
+@router.post(
+    "/receipt",
+    responses={200: {"content": {"image/png": {}}}},
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"multipart/form-data": {"schema": {
+                "type": "object", "required": ["photo"],
+                "properties": {"photo": {"type": "string", "format": "binary"}},
+            }}},
+        },
+    },
+)
 async def post_receipt(
     request: Request,
-    photo: UploadFile,
     format: Literal["json", "png"] = "json",
     ai: AIClient = Depends(get_ai_client),
     compare: Comparer = Depends(get_comparer),
@@ -100,7 +150,7 @@ async def post_receipt(
     rate: RateLimiter = Depends(get_limiter),
     cache: ResultCache = Depends(get_cache),
 ):
-    upload = await _read_limited(photo)
+    upload = await _read_limited(request)
     if sniff_image(upload[:16]) is None:
         if _is_heic(upload[:16]):
             raise ApiError(
