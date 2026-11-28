@@ -17,6 +17,7 @@ export function AppCta() {
       id="app"
       aria-labelledby="app-title"
       data-mascot="Вземи ме в джоба си!"
+      data-mood="happy"
       className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] items-center gap-10 rounded-3xl bg-surface p-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:p-14"
     >
       <FadeUp className="flex flex-col gap-6">
