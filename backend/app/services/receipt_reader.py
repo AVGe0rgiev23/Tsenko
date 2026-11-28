@@ -27,16 +27,21 @@ RAW_SCHEMA_EXAMPLE = {
     "unreadable": ["line 4 price is smudged"],
 }
 
-# Receipt header text -> chain name as it appears in the official file names.
+# Receipt header text -> chain name exactly as stored in the database
+# (prices.chain, loaded by data/ingest.py).
 _CHAINS = (
-    (("KAUFLAND", "КАУФЛАНД"), "Кауфланд"),
-    (("BILLA", "БИЛЛА"), "Билла"),
-    (("LIDL", "ЛИДЛ"), "Лидл"),
+    (("KAUFLAND", "КАУФЛАНД"), "Kaufland"),
+    (("BILLA", "БИЛЛА"), "Billa"),
+    (("LIDL", "ЛИДЛ"), "Lidl"),
     (("T MARKET", "Т МАРКЕТ", "МАКСИМА"), "T Market"),
     (("FANTASTICO", "ФАНТАСТИКО"), "ФАНТАСТИКО"),
     (("МИНИМАРТ", "MINIMART"), "МИНИМАРТ"),
     (("CBA", "ЦБА", "БУРЛЕКС"), "Бурлекс"),
-    (("METRO", "МЕТРО"), "Метро"),
+    (("METRO", "МЕТРО"), "Метро България"),
+    (("ПАЦОНИ", "PATZONI"), "ПАЦОНИ"),
+    (("ЖАНЕТ",), "ТЪРГОВСКА ВЕРИГА ЖАНЕТ"),
+    (("DM ", "ДМ БЪЛГАРИЯ"), "ДМ България"),
+    (("LILLY", "ЛИЛИ ДРОГЕРИЕ"), "Lilly Drogerie"),
 )
 
 _DATE_PATTERNS = (

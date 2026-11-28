@@ -6,7 +6,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 
 from backend.app.api import receipt as receipt_api
-from backend.app.api.audit import get_list_anomalies
+from backend.app.api.audit import get_list_anomalies, sample_anomalies, to_audit_item
 from backend.app.main import app
 from backend.app.services.ai_client import FakeAIClient
 from backend.app.services.match_suggest import suggest_match
@@ -51,6 +51,7 @@ class ReceiptApiTest(unittest.TestCase):
             receipt_api.get_comparer: lambda: compare_one_higher,
             receipt_api.get_limiter: lambda: RateLimiter(per_minute=100, daily_cap=100),
             receipt_api.get_cache: lambda: self.cache,
+            receipt_api.get_data_range: lambda: None,
         }
         self.cache = ResultCache()
         self.client = TestClient(app, raise_server_exceptions=False)
@@ -184,7 +185,23 @@ class SuggestMatchTest(unittest.TestCase):
 
 class AuditApiTest(unittest.TestCase):
     def setUp(self):
+        app.dependency_overrides = {get_list_anomalies: lambda: sample_anomalies}
         self.client = TestClient(app)
+
+    def tearDown(self):
+        app.dependency_overrides = {}
+
+    def test_database_row_maps_to_frontend_shape(self):
+        row = {
+            "date": "2026-11-27", "type": "promo_above_regular", "chain": "HIT-MAX",
+            "store": "ГЛАДЕН.БГ", "product_code": "210182", "product": "КРАВЕ СИРЕНЕ САЯНА",
+            "value": "6.89", "source_file": "HIT-MAX (ХИТ ХИПЕРМАРКЕТ ЕООД)_131016929.csv",
+            "source_row": 42, "source_date": "2026-11-27",
+        }
+        item = to_audit_item(row)
+        self.assertEqual(item["kind"], "promo_above_regular")
+        self.assertIn("6.89", item["details"])
+        self.assertEqual(item["source"], {"file": row["source_file"], "date": "2026-11-27", "row": 42})
 
     def test_sample_rows_and_filters(self):
         body = self.client.get("/audit").json()

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from ..repositories import prices
 from ..services.ai_client import AIClient, AIUnavailable, make_ai_client
 from ..services.image_prep import NotAnImage, prepare_image
 from ..services.rate_limit import RateLimiter
@@ -50,8 +51,8 @@ def get_comparer() -> Comparer:
 
 
 def get_data_range() -> tuple[date, date] | None:
-    # Replaced by RFHristova23's loaded_date_range() when it lands.
-    return None
+    first, last = prices.loaded_date_range()
+    return (first, last) if first and last else None
 
 
 def get_limiter() -> RateLimiter:

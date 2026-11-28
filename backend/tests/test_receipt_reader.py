@@ -18,7 +18,7 @@ def raw(**overrides):
 class BuildReceiptTest(unittest.TestCase):
     def test_example_parses_and_attaches_discount(self):
         receipt = build_receipt(raw())
-        self.assertEqual(receipt.chain, "Кауфланд")
+        self.assertEqual(receipt.chain, "Kaufland")
         self.assertEqual(receipt.city_raw, "Бургас")
         self.assertEqual(receipt.date, date(2026, 11, 28))
         self.assertEqual(len(receipt.lines), 1)
@@ -51,8 +51,8 @@ class BuildReceiptTest(unittest.TestCase):
 
 class HelpersTest(unittest.TestCase):
     def test_chain_detection(self):
-        self.assertEqual(detect_chain("БИЛЛА БЪЛГАРИЯ ЕООД"), "Билла")
-        self.assertEqual(detect_chain("Lidl България ЕООД енд Ко КД"), "Лидл")
+        self.assertEqual(detect_chain("БИЛЛА БЪЛГАРИЯ ЕООД"), "Billa")
+        self.assertEqual(detect_chain("Lidl България ЕООД енд Ко КД"), "Lidl")
         self.assertIsNone(detect_chain("Магазин Иван"))
 
     def test_dates(self):
