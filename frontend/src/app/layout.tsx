@@ -58,8 +58,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   href="#app"
                   className="inline-flex min-h-11 items-center whitespace-nowrap rounded-[10px] bg-accent px-4 text-[15px] font-extrabold text-on-accent"
                 >
-                  <span className="sm:hidden">Изтегли</span>
-                  <span className="hidden sm:inline">Изтегли приложението</span>
+                  <span className="sm:hidden">Приложението</span>
+                  <span className="hidden sm:inline">Виж приложението</span>
                 </a>
               </nav>
             </div>

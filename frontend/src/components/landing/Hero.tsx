@@ -62,7 +62,7 @@ export function Hero() {
                 href="#app"
                 className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-accent px-6 text-[17px] font-extrabold text-on-accent transition-transform hover:-translate-y-0.5"
               >
-                Изтегли приложението <ArrowIcon />
+                Виж приложението <ArrowIcon />
               </a>
               <a
                 href="#how"
