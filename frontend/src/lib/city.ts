@@ -5,6 +5,9 @@
 import { useSyncExternalStore } from "react";
 
 const KEY = "tsenko.city";
+
+/** Burgas (ЕКАТТЕ 07079): the hackathon city, used until the visitor picks one. */
+export const DEFAULT_CITY = "07079";
 const listeners = new Set<() => void>();
 
 function subscribe(onChange: () => void) {
