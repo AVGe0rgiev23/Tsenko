@@ -25,6 +25,17 @@ FastAPI on `BACKEND_URL` (default `http://localhost:8000`) and restart `npm run 
 - With `NEXT_PUBLIC_USE_MOCKS=true`, `src/lib/api/mocks.ts` answers instead. A banner
   says so on every page. Mocks are for development only, never for the demo.
 
+## Design system (direction C2 „Скала“)
+
+- Colours, radii and type sizes live in `src/design/tokens.ts` (plain TS, so the Expo app can reuse them).
+  Dark is the default; light switches on automatically from the phone/OS setting.
+- Tailwind utilities: `bg-bg`, `bg-surface`, `border-line`, `text-fg`, `text-muted`, `text-accent`,
+  `bg-accent`, `text-on-accent`, `text-hot` (`hot` = overpaying). Font: Manrope.
+- Components in `src/components/ui/`: `HeroNumber` (the one huge number per screen), `PriceScale`
+  (stores as dots from cheap to expensive), `ButtonLink` / `Button`, `StatusIcon` + `STATUS_LABEL`
+  (receipt statuses, never colour alone), `Logo`, `Mascot`.
+- Logo and avatar: see `public/brand/README.md` and `src/design/brand.ts`.
+
 ## Structure
 
 - `src/app/` — routes: `/` (city + entry), `/basket`, `/receipt`, `/audit`
