@@ -52,3 +52,18 @@ It checks `data/prices.duckdb` and the AI settings, prints the
 laptop's network. Put the phone on the same Wi-Fi or on the laptop's hotspot.
 Prices, baskets and the audit work offline; only receipt reading needs the
 AI service online.
+
+## Public address with Cloudflare Tunnel (team decision, issue #30)
+
+The backend runs on a laptop and gets a public HTTPS address through a free
+Cloudflare quick tunnel, so phones reach it from any network.
+
+1. Install `cloudflared` once:
+   https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+2. Load the data (about the last 30 days) and set `AI_PROVIDER` / `AI_API_KEY` in `.env`.
+3. Run `python -m backend.scripts.serve_demo --tunnel`.
+4. Copy the printed `EXPO_PUBLIC_API_URL=https://....trycloudflare.com` into
+   `mobile/.env` and restart `npm start`.
+
+Keep the laptop plugged in, awake and online. The address changes every time the
+tunnel restarts; do not post it publicly. Test once on the venue Wi-Fi.

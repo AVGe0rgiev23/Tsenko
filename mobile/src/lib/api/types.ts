@@ -179,3 +179,20 @@ export interface AuditResponse {
    */
   counts?: Partial<Record<AuditKind, number>>;
 }
+
+// Errors (team doc §18.3) -------------------------------------------------------
+
+export type ApiErrorCode =
+  | 'bad_request'
+  | 'photo_too_large'
+  | 'unsupported_photo'
+  | 'receipt_unreadable'
+  | 'rate_limited'
+  | 'ai_unavailable'
+  | 'server_error';
+
+/** Every error response from the backend. `message` is Bulgarian and shown as it is. */
+export interface ApiErrorBody {
+  error: ApiErrorCode;
+  message: string;
+}

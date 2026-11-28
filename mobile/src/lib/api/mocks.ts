@@ -7,6 +7,7 @@
 
 import { ApiError } from './errors';
 import type {
+  AuditKind,
   AuditResponse,
   BasketRequest,
   BasketResponse,
@@ -300,6 +301,7 @@ const AUDIT: AuditResponse = {
 };
 
 export const mockApi = {
+  health: () => delay(true),
   getCities: () => delay(CITIES),
   getProducts: (city: string) =>
     delay<ProductsResponse>({ city: CITIES.find((c) => c.code === city) ?? CITIES[0], date: DATE, products: PRODUCTS }),
@@ -310,5 +312,9 @@ export const mockApi = {
     Promise.reject(
       new ApiError('Доказателството се прави от сървъра. С тестовите данни няма какво да се сподели.', null),
     ),
-  getAudit: () => delay(AUDIT),
+  getAudit: (filter: { kind?: AuditKind; chain?: string } = {}) =>
+    delay<AuditResponse>({
+      ...AUDIT,
+      items: AUDIT.items.filter((i) => (!filter.kind || i.kind === filter.kind) && (!filter.chain || i.chain.includes(filter.chain))),
+    }),
 };

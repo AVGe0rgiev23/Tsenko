@@ -1,7 +1,12 @@
-"""Run the backend for the live demo, from this laptop, without the internet.
+"""Run the backend for the live demo from this laptop.
 
 Usage (from the repository root):
-    python -m backend.scripts.serve_demo [--port 8000]
+    python -m backend.scripts.serve_demo --tunnel   # public HTTPS address (team decision)
+    python -m backend.scripts.serve_demo            # same Wi-Fi / hotspot only
+
+With --tunnel it starts a Cloudflare quick tunnel (needs `cloudflared` installed)
+and prints the public https://....trycloudflare.com address. Phones then reach the
+backend from any network. The address changes every time the tunnel restarts.
 
 It checks the local database and the AI settings, prints the address to put in
 mobile/.env as EXPO_PUBLIC_API_URL, then serves the API on this laptop's
@@ -11,8 +16,12 @@ data/prices.duckdb only; only receipt reading needs the AI service online.
 """
 
 import argparse
+import re
+import shutil
 import socket
+import subprocess
 import sys
+import threading
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -56,9 +65,48 @@ def check() -> list[str]:
     return problems
 
 
+_TUNNEL_URL = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
+
+
+def start_tunnel(port: int) -> subprocess.Popen | None:
+    """Start a Cloudflare quick tunnel to this port and print its public URL."""
+    exe = shutil.which("cloudflared")
+    if exe is None:
+        print("PROBLEM: `cloudflared` is not installed. Install it from "
+              "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/")
+        return None
+    proc = subprocess.Popen(
+        [exe, "tunnel", "--no-autoupdate", "--url", f"http://localhost:{port}"],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    )
+
+    def watch() -> None:
+        shown = False
+        for line in proc.stdout:  # cloudflared logs the address once it is ready
+            m = _TUNNEL_URL.search(line)
+            if m and not shown:
+                shown = True
+                show_url(m.group(0), public=True)
+
+    threading.Thread(target=watch, daemon=True).start()
+    return proc
+
+
+def show_url(url: str, public: bool) -> None:
+    print("\n" + "=" * 70)
+    print("Put this in mobile/.env, then restart `npm start`:")
+    print(f"    EXPO_PUBLIC_API_URL={url}")
+    print(f"Check from the phone's browser: {url}/health")
+    if public:
+        print("Public address: anyone with it can use the API. Do not post it publicly.")
+        print("It changes every time the tunnel restarts.")
+    print("=" * 70 + "\n", flush=True)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--tunnel", action="store_true", help="also open a public Cloudflare quick tunnel")
     args = parser.parse_args(argv)
 
     problems = check()
@@ -67,15 +115,23 @@ def main(argv: list[str]) -> int:
     if problems:
         return 1
 
-    url = f"http://{lan_ip()}:{args.port}"
-    print("\nPut this in mobile/.env, then restart `npm start`:")
-    print(f"    EXPO_PUBLIC_API_URL={url}")
-    print(f"Check from the phone's browser: {url}/health\n")
+    tunnel = None
+    if args.tunnel:
+        tunnel = start_tunnel(args.port)
+        if tunnel is None:
+            return 1
+        print("Starting the Cloudflare tunnel; the public address appears below in a few seconds.")
+    else:
+        show_url(f"http://{lan_ip()}:{args.port}", public=False)
 
     import uvicorn
 
     # 0.0.0.0 = reachable from the phone on the same network, not only from this laptop.
-    uvicorn.run("backend.app.main:app", host="0.0.0.0", port=args.port, log_level="info")
+    try:
+        uvicorn.run("backend.app.main:app", host="0.0.0.0", port=args.port, log_level="info")
+    finally:
+        if tunnel is not None:
+            tunnel.terminate()
     return 0
 
 

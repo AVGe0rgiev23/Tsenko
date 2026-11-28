@@ -24,7 +24,51 @@ npm start
 
 Без настройки приложението ползва тестови данни (лентата „ТЕСТОВИ ДАННИ“).
 За истинския бекенд копирай `.env.example` като `.env` и попълни
-`EXPO_PUBLIC_API_URL`. След промяна в `.env` спри и пусни `npm start` наново.
+`EXPO_PUBLIC_API_URL`. След промяна в `.env` презареди приложението (а ако не се хване — спри и пусни `npm start` наново).
+
+Как екраните говорят с бекенда (Г3):
+
+```ts
+import { api, ApiError } from '@/lib/api/client';
+import { useCity } from '@/lib/city';
+
+const city = useCity();                       // { code: '07079', name: 'Бургас' }
+await api.getProducts(city.code);
+await api.postReceipt(photoUri);              // JPEG от камерата / галерията
+await api.getAudit({ kind: 'zero_price' });   // филтрите са по желание
+```
+
+- Всяка грешка е `ApiError`: `message` е на български и се показва както е; `code` казва какво
+  е станало (`'rate_limited'`, `'receipt_unreadable'`, `'offline'`, `'timeout'`…), `status` е HTTP кодът.
+- Всяка заявка носи `X-Device-Id` (случаен, пази се на телефона; само за лимитите на бекенда).
+- При старт приложението вика `GET /health`; ако не отговаря, всеки `<Screen>` показва
+  „Сървърът не е достъпен.“ с бутон „Опитай пак“.
+- Градът се избира от бутона горе вдясно и от екрана при първо отваряне (`src/app/city.tsx`);
+  пази се на телефона, по подразбиране Бургас. Списъкът е от `GET /cities`.
+
+## Пускане за всички (Г5)
+
+Трябва адресът на качения бекенд (#30), напр. `https://tsenko-api.example`. Без него и APK-то,
+и уеб версията тръгват с тестовите данни.
+
+**Уеб версия (Vercel, отваря се на всеки телефон, вкл. iPhone):**
+1. Във Vercel: *Add New → Project* → това repo → **Root Directory: `mobile`**. Останалото идва от
+   `mobile/vercel.json` (`expo export -p web` → `dist`).
+2. *Settings → Environment Variables*: `EXPO_PUBLIC_API_URL` = адресът на бекенда. После *Redeploy*.
+3. Бекендът трябва да позволява адреса на уеб версията в `CORS_ORIGINS` (кажи на бекенда).
+
+**APK за Android (EAS):**
+```bash
+cd mobile
+npx eas-cli login                       # Expo акаунтът (georgi2323)
+npx eas-cli init                        # веднъж: свързва проекта с expo.dev
+npx eas-cli env:set --name EXPO_PUBLIC_API_URL --value https://… --environment preview --visibility plaintext
+npx eas-cli build -p android --profile preview
+```
+Накрая EAS дава линк към APK-то: отваря се на Android телефон и се инсталира. Безплатната опашка
+може да чака 15–30 минути — пусни го рано. Профилите са в `eas.json` (`preview` = APK).
+
+**Сайтът:** линковете в `frontend/src/components/landing/AppCta.tsx` (`APP_WEB_URL`, `APP_APK_URL`).
 
 ### Бележката с тестови данни
 
@@ -67,7 +111,9 @@ src/
     receiptPhoto.ts     снимка от камерата или галерията → JPEG до 1600 px, качество 0,7
     evidence.ts         „Сподели доказателство“: PNG от бекенда → споделяне → изтриване
     basket.tsx          кошницата: продукт → брой, докато приложението е отворено
-    city.ts             избраният град (засега Бургас; Г3 добавя избор)
+    city.tsx            избраният град: useCity(), пази се на телефона (Г3)
+    deviceId.ts         X-Device-Id: случаен, създава се веднъж
+    serverStatus.tsx    GET /health при старт → лентата „Сървърът не е достъпен“
     search.ts           търсене: кирилица и латиница се намират взаимно
     useRequest.ts       зареждане от API: зарежда / грешка / опитай пак
     format.ts           „2,99 €“, „+0,40 €“, „3 769“, „26.11.2026“
