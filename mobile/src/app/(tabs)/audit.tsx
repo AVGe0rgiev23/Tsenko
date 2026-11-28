@@ -301,6 +301,15 @@ function KindSection({ count, chain, items }: { count: KindCount; chain: string 
 
 const NUMBER = /(\d+(?:[.,]\d+)?)/;
 
+/**
+ * The backend keeps each value exactly as the chain's file has it, e.g. "3.2900".
+ * Shown as a price: zeros after the second decimal dropped, comma for decimals ("3,29").
+ * Other digits are never removed, so "3.299" stays "3,299".
+ */
+function asPrice(raw: string): string {
+  return raw.replace(/^(\d+[.,]\d{2})0+$/, '$1').replace('.', ',');
+}
+
 /** The backend's sentence with its numbers in bold, decimals with a comma as in Bulgarian. */
 function Details({ text }: { text: string }) {
   return (
@@ -308,7 +317,7 @@ function Details({ text }: { text: string }) {
       {text.split(NUMBER).map((part, i) =>
         i % 2 === 1 ? (
           <AppText key={i} variant="strong" color="hot">
-            {part.replace('.', ',')}
+            {asPrice(part)}
           </AppText>
         ) : (
           part
