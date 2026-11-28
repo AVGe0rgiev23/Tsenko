@@ -6,11 +6,9 @@ The photo is kept in memory only and dropped when the request ends.
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from fastapi import APIRouter, Depends, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from ..repositories import prices
@@ -19,7 +17,6 @@ from ..services.image_prep import NotAnImage, prepare_image
 from ..services.rate_limit import RateLimiter
 from ..services.result_cache import ResultCache
 from ..services.receipt_check import Comparer, ReceiptUnreadable, check_receipt, not_compared
-from ..services.receipt_evidence import EvidenceUnavailable, render_evidence
 from .errors import ApiError
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -89,11 +86,10 @@ async def _read_limited(photo: UploadFile) -> bytes:
     return data
 
 
-@router.post("/receipt", responses={200: {"content": {"image/png": {}}}})
+@router.post("/receipt")
 async def post_receipt(
     request: Request,
     photo: UploadFile,
-    format: Literal["json", "png"] = "json",
     ai: AIClient = Depends(get_ai_client),
     compare: Comparer = Depends(get_comparer),
     data_range: tuple[date, date] | None = Depends(get_data_range),
@@ -112,15 +108,15 @@ async def post_receipt(
     # The same photo again (demo re-run, double tap) costs no AI quota.
     key = cache.key(upload)
     cached = cache.get(key)
-    if cached is not None and format == "json":
+    if cached is not None:
         return cached
 
     device = request.headers.get("x-device-id") or (request.client.host if request.client else "?")
-    if cached is None and not rate.allow(device[:64]):
+    if not rate.allow(device[:64]):
         raise ApiError("rate_limited")
 
     try:
-        image, mime = await run_in_threadpool(prepare_image, upload)
+        image, mime = prepare_image(upload)
     except NotAnImage as exc:
         raise ApiError("unsupported_photo") from exc
     finally:
@@ -128,22 +124,12 @@ async def post_receipt(
 
     try:
         # The AI call blocks for seconds; keep it off the event loop.
-        result = cached
-        if result is None:
-            result = await run_in_threadpool(check_receipt, image, mime, ai, compare, data_range)
-            cache.put(key, result)
-        if format == "png":
-            evidence = await run_in_threadpool(render_evidence, image, result)
-            return Response(evidence, media_type="image/png", headers={
-                "Cache-Control": "no-store",
-                "Content-Disposition": 'attachment; filename="tsenko-receipt.png"',
-            })
-        return result
-    except EvidenceUnavailable as exc:
-        raise ApiError("bad_request", str(exc)) from exc
+        result = await run_in_threadpool(check_receipt, image, mime, ai, compare, data_range)
     except AIUnavailable as exc:
         raise ApiError("ai_unavailable") from exc
     except ReceiptUnreadable as exc:
         raise ApiError("receipt_unreadable") from exc
     finally:
         del image
+    cache.put(key, result)
+    return result

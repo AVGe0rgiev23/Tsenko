@@ -25,13 +25,6 @@ The defaults allow `http://localhost:3000` and `http://127.0.0.1:3000`.
 
 - `POST /receipt`: form field `photo` (JPEG, PNG or WebP, up to 10 MB), optional
   `X-Device-Id` header. Returns the `ReceiptResponse` shape plus `needs_review`.
-- `POST /receipt?format=png`: send the same prepared photo and device header.
-  Returns a shareable PNG with the photo, date, and source-backed comparisons.
-  The app can save the PNG to its cache, pass the local file to the native
-  share sheet, and remove the temporary file when sharing finishes. Prompt
-  the user to check the receipt photo for personal details before sharing.
-  When there are no source-backed matches, the API returns the usual JSON
-  error shape with status 400. The PNG response uses `Cache-Control: no-store`.
 - `GET /audit`: anomalies in the official data (`kind`, `chain`, `limit` filters).
 - Set `AI_PROVIDER=gemini` and `AI_API_KEY` (free key from Google AI Studio) in the root `.env` to enable
   receipt reading; without them `POST /receipt` answers `503 ai_unavailable`.
