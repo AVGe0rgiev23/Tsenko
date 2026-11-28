@@ -48,23 +48,23 @@ export function MascotGuide() {
       </AnimatePresence>
       <AnimatePresence>
         {line ? (
+          // Motion only for popping in/out; the idle bob is a CSS animation
+          // (globals.css), so section changes never restart or jolt it.
           <motion.div
             initial={{ y: 140, rotate: -12 }}
-            animate={reduce ? { y: 0, rotate: 0 } : { y: [0, -5, 0], rotate: [0, -3, 0] }}
-            exit={{ y: 140 }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" } }
-            }
+            animate={{ y: 0, rotate: 0 }}
+            exit={{ y: 140, rotate: 8 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 20 }}
           >
-            <Image
-              src={brand.mascotFaceSrc}
-              alt=""
-              width={240}
-              height={240}
-              className="h-24 w-24 rounded-full border-2 border-line bg-surface object-cover shadow-lg"
-            />
+            <div className="mascot-float-sm">
+              <Image
+                src={brand.mascotFaceSrc}
+                alt=""
+                width={240}
+                height={240}
+                className="h-24 w-24 rounded-full border-2 border-line bg-surface object-cover shadow-lg"
+              />
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

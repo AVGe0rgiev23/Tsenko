@@ -33,7 +33,40 @@ body {
   mix-blend-mode: normal;
 }
 
+/* Ценко's idle float: one smooth sine-like loop (ease-in-out both ways). */
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-1deg);
+  }
+}
+@keyframes mascot-float-sm {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(-2.5deg);
+  }
+}
+.mascot-float {
+  animation: mascot-float 5s ease-in-out infinite;
+  will-change: transform;
+}
+.mascot-float-sm {
+  animation: mascot-float-sm 3.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mascot-float,
+  .mascot-float-sm {
+    animation: none;
+  }
   html {
     scroll-behavior: auto;
   }

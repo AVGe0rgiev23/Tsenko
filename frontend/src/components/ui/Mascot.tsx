@@ -32,7 +32,10 @@ export function LiveMascot({ bubble }: { bubble?: ReactNode }) {
   }, [reduce, px, py]);
 
   return (
-    <div ref={ref} className="relative" style={{ perspective: 900 }}>
+    <div ref={ref} style={{ perspective: 900 }}>
+      {/* Idle float is a CSS animation (globals.css): smooth, and never restarted by React re-renders.
+          The bubble sits inside it, so they float together. */}
+      <div className="mascot-float relative">
       {bubble ? (
         <motion.div
           className="absolute -top-2 left-0 z-10 max-w-[230px] -translate-y-full rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] font-semibold leading-snug shadow-lg lg:-left-14 lg:max-w-[260px]"
@@ -48,11 +51,7 @@ export function LiveMascot({ bubble }: { bubble?: ReactNode }) {
           />
         </motion.div>
       ) : null}
-      <motion.div
-        style={{ rotateX, rotateY }}
-        animate={reduce ? undefined : { y: [0, -12, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-      >
+      <motion.div style={{ rotateX, rotateY }}>
         <Image
           src={brand.mascotSrc ?? brand.mascotFaceSrc}
           alt={brand.mascotAlt}
@@ -64,6 +63,7 @@ export function LiveMascot({ bubble }: { bubble?: ReactNode }) {
           draggable={false}
         />
       </motion.div>
+      </div>
     </div>
   );
 }

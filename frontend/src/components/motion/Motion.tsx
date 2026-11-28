@@ -30,7 +30,9 @@ export function RevealWords({
       <span aria-hidden="true">
         {words.map((word, i) => (
           <Fragment key={i}>
-            <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            {/* The mask must leave room for descenders (д, ц, щ) and the breve of й,
+                so it extends past the line box; negative margins keep line spacing as is. */}
+            <span className="-mb-[0.22em] -mt-[0.12em] inline-block overflow-hidden pb-[0.22em] pt-[0.12em] align-bottom">
               <motion.span
                 className={`inline-block ${wordClassName(word, i)}`}
                 initial={{ y: "105%" }}
