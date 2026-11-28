@@ -19,6 +19,7 @@ export function Findings() {
       id="findings"
       aria-labelledby="findings-title"
       data-mascot="„Промоция“, по-скъпа от редовната цена? Сериозно?!"
+      data-mood="angry"
       className="flex scroll-mt-24 flex-col gap-10"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6">

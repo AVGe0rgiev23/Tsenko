@@ -117,6 +117,7 @@ function ButterScale() {
   return (
     <motion.figure
       data-mascot="Същото масло. Същия ден. 1,30 € разлика. Как така?!"
+      data-mood="angry"
       className="mt-16 flex flex-col gap-8 border-t border-line pt-10 lg:mt-24"
       initial="hidden"
       whileInView="shown"

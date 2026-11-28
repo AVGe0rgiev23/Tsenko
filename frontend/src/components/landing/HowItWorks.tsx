@@ -70,7 +70,7 @@ export function HowItWorks() {
 
   if (reduce) {
     return (
-      <section id="how" data-mascot="Снимай бележката. Аз ще проверя всеки ред." aria-labelledby="how-title" className="flex scroll-mt-24 flex-col gap-16">
+      <section id="how" data-mascot="Снимай бележката. Аз ще проверя всеки ред." data-mood="happy" aria-labelledby="how-title" className="flex scroll-mt-24 flex-col gap-16">
         {intro}
         {PANELS.map((p) => (
           <Panel key={p.n} {...p} tilt={null} />
@@ -84,7 +84,7 @@ export function HowItWorks() {
     <section
       id="how"
       ref={sectionRef}
-      data-mascot="Снимай бележката. Аз ще проверя всеки ред."
+      data-mascot="Снимай бележката. Аз ще проверя всеки ред." data-mood="happy"
       aria-labelledby="how-title"
       className="relative mx-[calc(50%-50vw)] h-[360vh] w-screen"
     >

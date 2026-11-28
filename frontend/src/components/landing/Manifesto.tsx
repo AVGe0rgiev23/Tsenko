@@ -15,7 +15,7 @@ export function Manifesto() {
   const words = TEXT.split(" ");
 
   return (
-    <section aria-label="Манифест" data-mascot="Бележката не лъже. Аз също." className="flex flex-col gap-10 py-10 lg:py-20">
+    <section aria-label="Манифест" data-mascot="Бележката не лъже. Аз също." data-mood="happy" className="flex flex-col gap-10 py-10 lg:py-20">
       <p
         ref={ref}
         className="max-w-5xl text-[40px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-6xl lg:text-[76px]"
