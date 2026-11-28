@@ -3,9 +3,10 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { ArrowIcon } from "@/components/ui/Button";
-import { Mascot } from "@/components/ui/Mascot";
+import { LiveMascot } from "@/components/ui/Mascot";
 import { CountUp, EASE_OUT, RevealWords } from "@/components/motion/Motion";
 import { butter, daily, SOURCE } from "@/content/facts";
+import { brand } from "@/design/brand";
 
 export function Hero() {
   // As you scroll away, the hero drifts up and fades; the avatar lags behind.
@@ -20,7 +21,7 @@ export function Hero() {
       <motion.div
         ref={topRef}
         style={{ y: textY, opacity: textOpacity }}
-        className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_320px]"
+        className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_440px]"
       >
         <div className="flex flex-col gap-8">
           <motion.p
@@ -36,7 +37,7 @@ export function Hero() {
             Отворени данни на КЗП · обновяват се всеки ден
           </motion.p>
 
-          <h1 className="text-[42px] font-extrabold [font-variant-numeric:proportional-nums] leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[80px]">
+          <h1 className="text-[42px] font-extrabold [font-variant-numeric:proportional-nums] leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[72px]">
             <RevealWords text={"Държавата събира 1,1 милиона цени всеки ден."} className="block" />
             <RevealWords
               text="Никой не ги проверява."
@@ -53,8 +54,9 @@ export function Hero() {
             transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.95 }}
           >
             <p className="text-lg leading-relaxed lg:text-xl">
-              <b className="text-accent">Ценко ги проверява.</b> Сравнява цените, които веригите сами обявяват пред
-              държавата, между магазините и с това, което реално си платил на касата.
+              <b className="text-accent">{brand.mascotName} ги проверява.</b> Запознай се: {brand.mascotName} е миеща
+              мечка, която рови в държавните данни вместо в кофите. Сравнява цените, които веригите сами обявяват,
+              между магазините и с това, което реално си платил на касата.
             </p>
             <div className="flex flex-wrap gap-3">
               <a
@@ -67,20 +69,27 @@ export function Hero() {
                 href="#findings"
                 className="inline-flex min-h-14 items-center gap-2 rounded-xl border-[1.5px] border-line px-6 text-[17px] font-extrabold text-fg transition-colors hover:border-accent"
               >
-                Какво открихме
+                Какво изрови {brand.mascotName}
               </a>
             </div>
           </motion.div>
         </div>
 
         <motion.div
-          className="order-first justify-self-start lg:order-none lg:justify-self-end"
+          className="order-first mt-28 justify-self-center lg:order-none lg:mt-0 lg:justify-self-end"
           style={{ y: mascotY }}
           initial={{ opacity: 0, scale: 0.92, rotate: -3 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.6 }}
         >
-          <Mascot />
+          <LiveMascot
+            bubble={
+              <>
+                {butter.high.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} € за масло, което през
+                улицата е {butter.low.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} €?!
+              </>
+            }
+          />
         </motion.div>
       </motion.div>
 
@@ -108,6 +117,7 @@ function ButterScale() {
 
   return (
     <motion.figure
+      data-mascot="Същото масло. Същия ден. 1,30 € разлика. Как така?!"
       className="mt-16 flex flex-col gap-8 border-t border-line pt-10 lg:mt-24"
       initial="hidden"
       whileInView="shown"

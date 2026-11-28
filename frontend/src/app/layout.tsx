@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
+import { MascotGuide } from "@/components/MascotGuide";
 import { Providers } from "@/components/Providers";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
@@ -47,18 +48,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Logo />
               <nav aria-label="Основна навигация" className="ml-auto flex items-center gap-3 sm:gap-6">
                 <a href="#findings" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg sm:flex">
-                  Какво открихме
+                  Какво изрови Ценко
                 </a>
                 <ThemeToggle />
                 <a
                   href="#app"
-                  className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-4 text-[15px] font-extrabold text-on-accent"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-[10px] bg-accent px-4 text-[15px] font-extrabold text-on-accent"
                 >
-                  Изтегли приложението
+                  <span className="sm:hidden">Изтегли</span>
+                  <span className="hidden sm:inline">Изтегли приложението</span>
                 </a>
               </nav>
             </div>
           </header>
+          <MascotGuide />
           <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 lg:px-8 lg:py-20">{children}</main>
           <footer className="border-t border-line">
             <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-[13px] text-muted lg:px-8">

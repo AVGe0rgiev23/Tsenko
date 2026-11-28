@@ -7,12 +7,16 @@
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { butter, dirty, promo } from "@/content/facts";
+import { brand } from "@/design/brand";
+
+const M = brand.mascotName;
 
 const eur = (v: number) => new Intl.NumberFormat("bg-BG", { minimumFractionDigits: 2 }).format(v);
 
 const PANELS = [
   {
     n: "01",
+    wants: `${M} иска да знаеш колко надплащаш`,
     title: "Моята кошница",
     text: "Избираш града и продуктите. Ценко показва колко струва кошницата във всеки магазин — и колко надплащаш в най-скъпия.",
     note: `Реални цени, архив ${butter.date}`,
@@ -20,6 +24,7 @@ const PANELS = [
   },
   {
     n: "02",
+    wants: `${M} проверява бележката ти ред по ред`,
     title: "Бележката не лъже",
     text: "Снимаш касовата бележка. Ценко сравнява всеки ред с цената, която същият магазин е обявил пред държавата за същия ден.",
     note: "Примерен екран, примерни данни",
@@ -27,6 +32,7 @@ const PANELS = [
   },
   {
     n: "03",
+    wants: `${M} следи държавните данни вместо теб`,
     title: "Одит на държавата",
     text: "Всеки ден: нулеви цени, счупени файлове, „промоции“ над редовната цена. Всяко нещо води до реда в държавния файл.",
     note: `Реални находки, архиви ${dirty.date} и ${dirty.recheck.date}`,
@@ -54,9 +60,9 @@ export function HowItWorks() {
 
   const intro = (
     <div className="flex w-[min(82vw,440px)] shrink-0 flex-col gap-5">
-      <p className="text-[13px] font-semibold text-accent">Как работи</p>
+      <p className="text-[13px] font-semibold text-accent">С какво помага {M}</p>
       <h2 id="how-title" className="text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[56px]">
-        Три проверки в едно приложение.
+        {M} помага в три неща.
       </h2>
       <p className="text-lg text-muted">Скролвай →</p>
     </div>
@@ -64,7 +70,7 @@ export function HowItWorks() {
 
   if (reduce) {
     return (
-      <section id="how" aria-labelledby="how-title" className="flex scroll-mt-24 flex-col gap-16">
+      <section id="how" data-mascot="Снимай бележката. Аз ще проверя всеки ред." aria-labelledby="how-title" className="flex scroll-mt-24 flex-col gap-16">
         {intro}
         {PANELS.map((p) => (
           <Panel key={p.n} {...p} tilt={null} />
@@ -77,6 +83,7 @@ export function HowItWorks() {
     <section
       id="how"
       ref={sectionRef}
+      data-mascot="Снимай бележката. Аз ще проверя всеки ред."
       aria-labelledby="how-title"
       className="relative mx-[calc(50%-50vw)] h-[360vh] w-screen"
     >
@@ -98,6 +105,7 @@ export function HowItWorks() {
 
 function Panel({
   n,
+  wants,
   title,
   text,
   note,
@@ -105,6 +113,7 @@ function Panel({
   tilt,
 }: {
   n: string;
+  wants: string;
   title: string;
   text: string;
   note: string;
@@ -118,7 +127,7 @@ function Panel({
         <p className="mt-4 text-center text-[12px] text-muted">{note}</p>
       </motion.div>
       <div className="flex max-w-sm flex-col gap-4">
-        <p className="text-[13px] font-semibold text-muted">{n}</p>
+        <p className="text-[13px] font-semibold text-accent">{n} · {wants}</p>
         <h3 className="text-3xl font-extrabold tracking-tight lg:text-4xl">{title}</h3>
         <p className="text-lg leading-relaxed">{text}</p>
       </div>

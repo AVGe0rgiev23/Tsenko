@@ -17,6 +17,7 @@ import {
 } from "motion/react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { daily, dirty, promo, SOURCE } from "@/content/facts";
+import { brand } from "@/design/brand";
 
 const PER_DOT = 250;
 const DOTS = Math.round(daily.rows / PER_DOT);
@@ -50,6 +51,7 @@ export function Haystack() {
     <section
       ref={sectionRef}
       aria-labelledby="haystack-title"
+      data-mascot="Ровя в държавните данни като в кофа. Намирам какво ли не."
       className={reduce ? "py-10" : "relative h-[340vh]"}
     >
       <div className={reduce ? "" : "sticky top-0 flex h-dvh items-center pt-16"}>
@@ -78,7 +80,7 @@ export function Haystack() {
               <p className="text-4xl font-extrabold leading-tight tracking-[-0.03em] lg:text-6xl">
                 Всички са в официалните файлове.
                 <br />
-                <span className="text-accent">Ние ги намерихме.</span>
+                <span className="text-accent">{brand.mascotName} ги намери.</span>
               </p>
               <a href={SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted underline hover:text-fg">
                 Източник: {SOURCE.name}, архив {daily.date}

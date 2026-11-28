@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { CountUp, FadeUp, GrowBar, StrikeThrough } from "@/components/motion/Motion";
 import { dirty, myth, promo, SOURCE } from "@/content/facts";
+import { brand } from "@/design/brand";
 
 const eur = (v: number) => new Intl.NumberFormat("bg-BG", { minimumFractionDigits: 2 }).format(v);
 const num = (v: number) => v.toLocaleString("bg-BG");
@@ -11,17 +12,18 @@ export function Findings() {
   return (
     <section id="findings" aria-labelledby="findings-title" className="flex scroll-mt-24 flex-col gap-6">
       <FadeUp className="flex flex-col gap-4 pb-6">
-        <p className="text-[13px] font-semibold text-accent">Какво открихме</p>
+        <p className="text-[13px] font-semibold text-accent">Какво изрови {brand.mascotName}</p>
         <h2
           id="findings-title"
           className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[56px]"
         >
-          Прекарахме 1,1 милиона реда държавни данни през проверка. Ето какво излезе.
+          {brand.mascotName} прерови 1,1 милиона реда държавни данни. Ето какво изрови.
         </h2>
       </FadeUp>
 
       <Finding
         index="01"
+        mascot="„Промоция“, по-скъпа от редовната цена? Сериозно?!"
         title={<>„Промоции“, по-скъпи от редовната цена</>}
         source={`архив ${promo.date}`}
         figure={
@@ -51,6 +53,7 @@ export function Findings() {
 
       <Finding
         index="02"
+        mascot="Цена: 0,00 €. Ако беше вярно, щях да напълня цялата кошница."
         title="Държавните данни са мръсни"
         source={`архиви ${dirty.date} и ${dirty.recheck.date}`}
         figure={
@@ -82,6 +85,7 @@ export function Findings() {
 
       <Finding
         index="03"
+        mascot="Не е по-скъпо в Бургас. По-скъпо е през улицата."
         title={
           <>
             <StrikeThrough>„В Бургас е по-скъпо, отколкото в София.“</StrikeThrough>{" "}
@@ -122,19 +126,21 @@ export function Findings() {
 
 function Finding({
   index,
+  mascot,
   title,
   source,
   figure,
   children,
 }: {
   index: string;
+  mascot: string;
   title: ReactNode;
   source: string;
   figure: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <article className="grid grid-cols-[minmax(0,1fr)] gap-10 border-t border-line py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+    <article data-mascot={mascot} className="grid grid-cols-[minmax(0,1fr)] gap-10 border-t border-line py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
       <FadeUp className="flex flex-col gap-5">
         <p className="text-[13px] font-semibold text-muted">{index}</p>
         <h3 className="text-[28px] font-extrabold leading-tight tracking-tight lg:text-4xl">{title}</h3>

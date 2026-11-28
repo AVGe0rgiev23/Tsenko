@@ -1,15 +1,16 @@
-// Brand assets. The logo and the avatar are being drawn by the team.
-//
-// When they are ready, put the files in frontend/public/brand/ and set the
-// paths here — nothing else needs to change. Until then the Logo shows the
-// name as text and the Mascot keeps its space reserved (outlined in dev).
+// Brand: the name, the slogan and Ценко, our mascot (a raccoon in a shopping
+// basket, shocked by a receipt). Drawn by the team; files in public/brand/.
 
 export const brand = {
   name: "Ценко",
   slogan: "Бележката не лъже.",
-  /** e.g. "/brand/logo.svg" */
+  /** e.g. "/brand/logo.svg" — until a logo exists, the name is shown as text. */
   logoSrc: null as string | null,
-  /** e.g. "/brand/avatar.png" — transparent background works best. */
-  mascotSrc: null as string | null,
-  mascotAlt: "Ценко",
+  /** The mascot's name, used in the copy ("Ценко иска…", "Ценко помага…"). */
+  mascotName: "Ценко",
+  /** Full mascot, transparent background, mint sticker outline. 1400×1400. */
+  mascotSrc: "/brand/mascot.png" as string | null,
+  /** Just the face, for small places (the scroll guide). 240×240. */
+  mascotFaceSrc: "/brand/mascot-face.png",
+  mascotAlt: "Ценко: миеща мечка в пазарска кошница, която гледа шокирано касова бележка",
 };
