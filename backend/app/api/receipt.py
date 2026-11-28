@@ -4,10 +4,13 @@ The photo is kept in memory only and dropped when the request ends.
 """
 
 from datetime import date
+from functools import lru_cache
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request, UploadFile
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from ..services.ai_client import AIClient, AIUnavailable, FakeAIClient
+from ..services.ai_client import AIClient, AIUnavailable, make_ai_client
 from ..services.rate_limit import RateLimiter
 from ..services.receipt_check import Comparer, ReceiptUnreadable, check_receipt, not_compared
 from .errors import ApiError
@@ -18,9 +21,24 @@ router = APIRouter()
 limiter = RateLimiter(per_minute=10, daily_cap=500)
 
 
+class AISettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[3] / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    ai_provider: str = ""
+    ai_model: str = ""
+    ai_effort: str = "medium"
+    ai_api_key: str = ""
+
+
+@lru_cache(maxsize=1)
 def get_ai_client() -> AIClient:
-    # Replaced by the real provider once issue #11 is decided.
-    return FakeAIClient(receipt=None)
+    """The provider from .env (issue #11). Without one, POST /receipt answers 503."""
+    s = AISettings()
+    return make_ai_client(s.ai_provider.strip().lower(), s.ai_api_key, s.ai_model, s.ai_effort)
 
 
 def get_comparer() -> Comparer:
