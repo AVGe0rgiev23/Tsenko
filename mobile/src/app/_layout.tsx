@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { BasketProvider } from '@/lib/basket';
+import { OnboardingProvider, useOnboarding } from '@/lib/onboarding';
 import { font, fontFiles } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
@@ -21,9 +22,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <BasketProvider>
-        <RootStack />
-      </BasketProvider>
+      <OnboardingProvider>
+        <BasketProvider>
+          <RootStack />
+        </BasketProvider>
+      </OnboardingProvider>
     </ThemeProvider>
   );
 }
@@ -31,7 +34,8 @@ export default function RootLayout() {
 function RootStack() {
   const [fontsLoaded, fontError] = useFonts(fontFiles);
   const { scheme, palette: p, ready } = useTheme();
-  const loaded = (fontsLoaded || !!fontError) && ready;
+  const onboarding = useOnboarding();
+  const loaded = (fontsLoaded || !!fontError) && ready && onboarding.ready;
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync().catch(() => {});
@@ -60,6 +64,7 @@ function RootStack() {
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="basket-result" options={{ title: 'Сравнение', headerBackTitle: 'Кошница' }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="about" options={{ title: 'За Ценко', presentation: 'modal' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Няма такава страница' }} />
       </Stack>
