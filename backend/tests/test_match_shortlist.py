@@ -47,3 +47,25 @@ class ShortlistTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlainNameTest(unittest.TestCase):
+    """Lidl prints the same short name as the official file, with no package size."""
+
+
+    def cands(self, *names):
+        return [MatchCandidate(product_code=str(i), name=n, category=6, price_cents=119) for i, n in enumerate(names)]
+
+    def test_identical_name_without_size_matches(self):
+        from backend.app.services.match_shortlist import verifiable_candidates
+        found = verifiable_candidates("ПРЯСНО МЛЯКО 3%", "pcs", self.cands("Vereya Прясно мляко 3%", "Прясно мляко 3%"))
+        self.assertEqual([(c.name, direct) for c, direct in found], [("Прясно мляко 3%", True)])
+
+    def test_two_identical_names_are_ambiguous(self):
+        from backend.app.services.match_shortlist import verifiable_candidates
+        found = verifiable_candidates("ПРЯСНО МЛЯКО 3%", "pcs", self.cands("Прясно мляко 3%", "Прясно мляко 3%"))
+        self.assertEqual(found, [])
+
+    def test_different_fat_does_not_match(self):
+        from backend.app.services.match_shortlist import verifiable_candidates
+        self.assertEqual(verifiable_candidates("ПРЯСНО МЛЯКО 3%", "pcs", self.cands("Прясно мляко 3,5%")), [])

@@ -56,8 +56,20 @@ def verifiable_candidates(
     """Return plausible identities and whether their names can be checked without AI."""
     receipt = normalise(name)
     receipt_words = {word for word in receipt.words if any(c.isalpha() for c in word)} - {"КГ"}
-    if len(receipt_words) < 2 or (unit == "pcs" and receipt.size is None):
+    if len(receipt_words) < 2:
         return []
+    if unit == "pcs" and receipt.size is None:
+        # Some chains (Lidl) print the same short name as the official file, with no
+        # package size on either side. Accept only a name identical word for word,
+        # and only when exactly one product in the store has it.
+        identical = [
+            candidate for candidate in candidates
+            if candidate.category is not None and 1 <= candidate.category <= 101
+            and (official := normalise(candidate.name)).size is None
+            and official.attributes == receipt.attributes
+            and {w for w in official.words if any(c.isalpha() for c in w)} - {"КГ"} == receipt_words
+        ]
+        return [(identical[0], True)] if len(identical) == 1 else []
 
     matches = []
     for candidate in candidates:
