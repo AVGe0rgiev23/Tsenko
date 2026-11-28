@@ -13,4 +13,7 @@ export const brand = {
   /** Just the face, for small places (the scroll guide). 240×240. */
   mascotFaceSrc: "/brand/mascot-face.png",
   mascotAlt: "Ценко: миеща мечка в пазарска кошница, която гледа шокирано касова бележка",
+  /** Full-body Ценко, standing, unimpressed (PARADOXX shirt). 740×1000, transparent. */
+  mascotStandingSrc: "/brand/mascot-standing.png",
+  mascotStandingAlt: "Ценко в цял ръст, с тениска PARADOXX, гледа недоволно",
 };

@@ -4,6 +4,7 @@
 // Short on purpose: the site is walked through in about two minutes of the pitch.
 // Numbers and wording follow the archive check in PR #55 (data/README.md).
 
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { CountUp, FadeUp } from "@/components/motion/Motion";
 import { dirty, myth, promo, SOURCE } from "@/content/facts";
@@ -20,12 +21,31 @@ export function Findings() {
       data-mascot="„Промоция“, по-скъпа от редовната цена? Сериозно?!"
       className="flex scroll-mt-24 flex-col gap-10"
     >
-      <FadeUp className="flex flex-col gap-3">
-        <p className="text-[13px] font-semibold text-accent">Какво изрови {brand.mascotName}</p>
-        <h2 id="findings-title" className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[52px]">
-          Три неща, които никой не беше проверил.
-        </h2>
-      </FadeUp>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-6">
+        <FadeUp className="flex flex-col gap-3">
+          <p className="text-[13px] font-semibold text-accent">Какво изрови {brand.mascotName}</p>
+          <h2 id="findings-title" className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[52px]">
+            Три неща, които никой не беше проверил.
+          </h2>
+        </FadeUp>
+        {/* Ценко in full: checked the data, not impressed. Mint outline = the sticker look of the basket mascot. */}
+        <FadeUp delay={0.2} className="relative -mb-6 self-end">
+          <p className="absolute -left-2 -top-3 z-10 -translate-x-full whitespace-nowrap rounded-2xl rounded-br-sm border border-line bg-surface px-3 py-2 text-[14px] font-semibold shadow-lg max-sm:hidden">
+            Проверих. Не съм впечатлен.
+          </p>
+          <div className="mascot-float">
+            <Image
+              src={brand.mascotStandingSrc}
+              alt={brand.mascotStandingAlt}
+              width={740}
+              height={1000}
+              sizes="(min-width: 1024px) 190px, 110px"
+              className="h-[150px] w-auto select-none [filter:drop-shadow(2px_0_0_#C0D9D3)_drop-shadow(-2px_0_0_#C0D9D3)_drop-shadow(0_2px_0_#C0D9D3)_drop-shadow(0_-2px_0_#C0D9D3)] lg:h-[260px]"
+              draggable={false}
+            />
+          </div>
+        </FadeUp>
+      </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-3">
         <Stat
