@@ -11,7 +11,7 @@ type Props = {
   /** How many of the city's stores have this product (from the backend data). */
   storeCount: number;
   quantity: number;
-  onChange: (id: string, quantity: number) => void;
+  onChange: (id: string, quantity: number, name: string) => void;
 };
 
 const storesText = (n: number) => (n === 1 ? 'в 1 магазин' : `в ${n} магазина`);
@@ -25,7 +25,7 @@ export const ProductRow = memo(function ProductRow({ id, name, storeCount, quant
         <AppText variant="strong">{name}</AppText>
         <AppText variant="label">{storesText(storeCount)}</AppText>
       </View>
-      <QuantityStepper quantity={quantity} onChange={(q) => onChange(id, q)} productName={name} />
+      <QuantityStepper quantity={quantity} onChange={(q) => onChange(id, q, name)} productName={name} />
     </View>
   );
 });

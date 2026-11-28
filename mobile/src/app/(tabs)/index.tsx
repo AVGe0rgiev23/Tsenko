@@ -47,7 +47,7 @@ export default function BasketScreen() {
     return list.filter((p) => (filter === 'all' || quantities[p.id]) && matches(p.name, query));
   }, [products.data, filter, quantities, query]);
 
-  const onChange = useCallback((id: string, q: number) => setQuantity(id, q), [setQuantity]);
+  const onChange = useCallback((id: string, q: number, name: string) => setQuantity(id, q, name), [setQuantity]);
 
   const renderItem = useCallback(
     ({ item }: { item: Product }) => (

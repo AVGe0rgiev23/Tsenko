@@ -135,9 +135,29 @@ function basket(req: BasketRequest): BasketResponse {
   );
   for (const s of complete) s.overpay_vs_cheapest = cheapest ? round2(s.total - cheapest.total) : null;
 
+  // Imitates the proposed top_differences field (see PriceGap in types.ts).
+  const top_differences = req.items
+    .map((item) => {
+      const prices = PRODUCTS.find((x) => x.id === item.product_id)?.prices ?? [];
+      if (prices.length < 2) return null;
+      const sorted = [...prices].sort((a, b) => a.effective_price - b.effective_price);
+      const lo = sorted[0];
+      const hi = sorted[sorted.length - 1];
+      return {
+        product_id: item.product_id,
+        cheapest: { store_id: lo.store.id, price: lo.effective_price },
+        priciest: { store_id: hi.store.id, price: hi.effective_price },
+        difference: round2(hi.effective_price - lo.effective_price),
+      };
+    })
+    .filter((g): g is NonNullable<typeof g> => g !== null && g.difference > 0)
+    .sort((a, b) => b.difference - a.difference)
+    .slice(0, 3);
+
   return {
     city,
     date: DATE,
+    top_differences,
     stores,
     cheapest_store_id: cheapest?.store.id ?? null,
     min_total: cheapest?.total ?? null,

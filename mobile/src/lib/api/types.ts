@@ -88,6 +88,20 @@ export interface BasketResponse {
   cheapest_store_id: string | null;
   min_total: Eur | null; // over complete stores
   max_total: Eur | null; // over complete stores
+  /**
+   * PROPOSAL (not in the backend yet, needs agreement in the team doc §17):
+   * the products with the biggest price gap between stores, biggest first,
+   * for „Най-много тежат“. The app hides that section while this is missing,
+   * because the app never calculates money itself.
+   */
+  top_differences?: PriceGap[];
+}
+
+export interface PriceGap {
+  product_id: string;
+  cheapest: { store_id: string; price: Eur };
+  priciest: { store_id: string; price: Eur };
+  difference: Eur; // priciest − cheapest, per piece
 }
 
 // POST /receipt -------------------------------------------------------------
