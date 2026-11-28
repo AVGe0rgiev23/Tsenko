@@ -1,45 +1,37 @@
-# frontend/ — presentation layer
+# frontend/ — the Ценко website
 
-Next.js app (TypeScript, Tailwind). Bulgarian UI, mobile-first.
-Talks only to the backend API.
+A one-page overview of the project: what Ценко is, what we found in the state data,
+and a link to the mobile app (built separately with Expo). Next.js, TypeScript, Tailwind,
+Bulgarian, works on desktop and phone. The page is fully static: it does not call the backend.
 
 ## Run locally
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local   # mocks on by default
-npm run dev                  # http://localhost:3000
+npm run dev     # http://localhost:3000
 ```
 
-To use the real backend, set `NEXT_PUBLIC_USE_MOCKS=false` in `.env.local`, start
-FastAPI on `BACKEND_URL` (default `http://localhost:8000`) and restart `npm run dev`.
+## Content
 
-## How it talks to the backend
-
-- All calls go through `src/lib/api/client.ts` (`api.getCities()`, `api.getProducts(city)`,
-  `api.postBasket(...)`, `api.postReceipt(photo)`, `api.getAudit()`).
-- The browser calls same-origin `/api/*`; `next.config.ts` rewrites that to `BACKEND_URL`.
-  So `/api/cities` → `BACKEND_URL/cities`. No CORS needed, and the backend URL stays server side.
-- JSON shapes are in `src/lib/api/types.ts` — **draft, to be agreed with the backend team**.
-- With `NEXT_PUBLIC_USE_MOCKS=true`, `src/lib/api/mocks.ts` answers instead. A banner
-  says so on every page. Mocks are for development only, never for the demo.
+- Every number on the page lives in `src/content/facts.ts`, copied from the [VERIFIED] findings
+  in the team brief, with its archive date. Fact-check there; change it there.
+  Nothing marked [UNVERIFIED] or "re-check" goes on the page.
+- Sections: `src/components/landing/` — `Hero` (headline + the butter price scale), `Ticker`
+  (daily numbers strip), `Findings` („Какво открихме“). Next: „Как работи“ and the download section (`#app`).
 
 ## Design system (direction C2 „Скала“)
 
-- Colours, radii and type sizes live in `src/design/tokens.ts` (plain TS, so the Expo app can reuse them).
-  Dark is the default; light switches on automatically from the phone/OS setting.
+- Colours, radii and type sizes: `src/design/tokens.ts` (plain TS, so the Expo app can reuse them).
+  Dark is the default; light switches on automatically from the OS setting.
 - Tailwind utilities: `bg-bg`, `bg-surface`, `border-line`, `text-fg`, `text-muted`, `text-accent`,
-  `bg-accent`, `text-on-accent`, `text-hot` (`hot` = overpaying). Font: Manrope.
-- Components in `src/components/ui/`: `HeroNumber` (the one huge number per screen), `PriceScale`
-  (stores as dots from cheap to expensive), `ButtonLink` / `Button`, `StatusIcon` + `STATUS_LABEL`
-  (receipt statuses, never colour alone), `Logo`, `Mascot`.
+  `bg-accent`, `text-on-accent`, `text-hot` (`hot` = overpaying). Font: Manrope, with Bulgarian
+  letterforms (`lang="bg"`).
+- Animations: `src/components/motion/Motion.tsx` (`RevealWords`, `FadeUp`, `CountUp`, `GrowBar`,
+  `StrikeThrough`), built on `motion`. They all respect the visitor's "reduce motion" setting.
 - Logo and avatar: see `public/brand/README.md` and `src/design/brand.ts`.
 
-## Structure
+## Kept for the mobile app
 
-- `src/app/` — routes: `/` (city + entry), `/basket`, `/receipt`, `/audit`
-- `src/components/` — shared components (`CityPicker`, `MockBanner`)
-- `src/lib/api/` — API client, types, mocks
-- `src/lib/city.ts` — selected city, shared across screens (`useCityCode`, `setCityCode`)
-- `src/lib/format.ts` — display formatting (`formatEur`, `formatDate`); no money arithmetic
+`src/lib/api/` (typed API client, draft contract types, mocks) and `src/lib/city.ts` are not used
+by the website any more. They are kept so the Expo app can start from them.

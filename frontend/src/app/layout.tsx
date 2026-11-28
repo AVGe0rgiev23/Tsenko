@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
-import Link from "next/link";
-import { CityPicker } from "@/components/CityPicker";
-import { MockBanner } from "@/components/MockBanner";
+import { Providers } from "@/components/Providers";
 import { Logo } from "@/components/ui/Logo";
+import { SOURCE } from "@/content/facts";
 import { brand } from "@/design/brand";
 import { colors, themeCss } from "@/design/tokens";
 import "./globals.css";
@@ -15,8 +14,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: { default: brand.name, template: `%s · ${brand.name}` },
-  description: "Бележката не лъже. Проверка на цените, които веригите обявяват пред държавата.",
+  title: `${brand.name} — ${brand.slogan}`,
+  description:
+    "Държавата събира 1,1 милиона цени всеки ден. Никой не ги проверява. Ценко ги проверява — с приложение за телефона.",
 };
 
 export const viewport: Viewport = {
@@ -28,60 +28,45 @@ export const viewport: Viewport = {
   ],
 };
 
-const NAV = [
-  { href: "/basket", label: "Моята кошница" },
-  { href: "/receipt", label: "Провери бележка" },
-  { href: "/audit", label: "Одит на данните" },
-];
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bg" className={manrope.variable}>
+    // lang="bg" also turns on the Bulgarian letterforms of Manrope (д, т, л…), on purpose.
+    <html lang="bg" className={`${manrope.variable} scroll-smooth`}>
       <head>
         {/* Theme colours from src/design/tokens.ts (static, trusted string). */}
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
       </head>
-      <body className="flex min-h-dvh flex-col">
-        <MockBanner />
-        <header className="border-b border-line">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 lg:px-8">
-            <Logo />
-            <nav aria-label="Основна навигация" className="order-3 w-full lg:order-none lg:w-auto">
-              <ul className="flex flex-wrap gap-x-6">
-                {NAV.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="flex min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <div className="ml-auto">
-              <CityPicker />
+      <body className="flex min-h-dvh flex-col overflow-x-clip">
+        <Providers>
+          <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
+            <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3 lg:px-8">
+              <Logo />
+              <nav aria-label="Основна навигация" className="ml-auto flex items-center gap-6">
+                <a href="#findings" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg sm:flex">
+                  Какво открихме
+                </a>
+                <a
+                  href="#app"
+                  className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-4 text-[15px] font-extrabold text-on-accent"
+                >
+                  Изтегли приложението
+                </a>
+              </nav>
             </div>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 lg:px-8 lg:py-16">{children}</main>
-        <footer className="border-t border-line">
-          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-[13px] text-muted lg:px-8">
-            <p>
-              Източник: отворени данни на КЗП,{" "}
-              <a
-                href="https://kolkostruva.bg/opendata"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-fg"
-              >
-                kolkostruva.bg/opendata
-              </a>
-            </p>
-            <p>Показваме несъответствия, не обвинения.</p>
-          </div>
-        </footer>
+          </header>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 lg:px-8 lg:py-20">{children}</main>
+          <footer className="border-t border-line">
+            <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-[13px] text-muted lg:px-8">
+              <p>
+                Данни:{" "}
+                <a href={SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">
+                  {SOURCE.name}
+                </a>
+              </p>
+              <p>Показваме несъответствия, не обвинения.</p>
+            </div>
+          </footer>
+        </Providers>
       </body>
     </html>
   );
