@@ -10,6 +10,7 @@ class Offer:
     confidence: Literal["EXACT", "HIGH", "POSSIBLE", "NOT COMPARABLE"]
     source_file: str
     source_date: date
+    source_row: int | None = None
 
 
 @dataclass(frozen=True)
