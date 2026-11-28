@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from backend.app.repositories.prices import list_cities
+
 from .api import audit, receipt
 from .api.errors import install_error_handlers
 
@@ -37,3 +39,8 @@ app.include_router(audit.router)
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/cities")
+def cities() -> list[dict[str, str]]:
+    return list_cities()

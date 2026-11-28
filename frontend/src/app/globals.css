@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/*
+ * Colours come from src/design/tokens.ts as CSS variables (--c-*),
+ * injected in the root layout. Here they become Tailwind utilities:
+ * bg-bg, bg-surface, border-line, text-fg, text-muted, text-accent,
+ * bg-accent, text-on-accent, text-hot, bg-hot.
+ */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-line: var(--c-line);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-hot: var(--c-hot);
+  --color-cool: var(--c-cool);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Theme switch: the new theme is revealed by a circle clip (ThemeToggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
