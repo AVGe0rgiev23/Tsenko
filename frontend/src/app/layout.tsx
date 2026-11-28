@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
+import { InlineScript } from "@/components/InlineScript";
 import { Providers } from "@/components/Providers";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Theme colours from src/design/tokens.ts (static, trusted string). */}
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
         {/* Applies a saved light/dark choice before first paint (no flash). */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <InlineScript html={themeInitScript} />
       </head>
       <body className="flex min-h-dvh flex-col overflow-x-clip">
         <Providers>
