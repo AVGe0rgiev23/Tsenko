@@ -21,16 +21,21 @@ _LAT2CYR = str.maketrans({
 _SIZE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(КГ|ГР|Г|МЛ|Л|БР)(?![А-Я])")
 _UNIT_FACTOR = {"КГ": ("Г", 1000), "ГР": ("Г", 1), "Г": ("Г", 1), "Л": ("МЛ", 1000), "МЛ": ("МЛ", 1), "БР": ("БР", 1)}
 _STOP = {"И", "С", "ЗА", "ОТ", "НА", "В", "SB", "СБ", "ЗНП", "БДС"}
+_VARIANT = re.compile(r"\b(?:БИО|БЕЗ|ЛАЙТ|ЛАЦТОСЕ|ЛАКТОЗА|ЗНП|БДС|ПЪЛНОЗЪРНЕСТ\w*)\b")
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?\s*%?")
+_PER_KG = re.compile(r"\b(?:КГ|KG)\.?\s*$", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
 class Normalised:
     words: tuple[str, ...]
     size: tuple[str, int] | None  # ("Г", 125) / ("МЛ", 1000) / ("БР", 6)
+    attributes: tuple[str, ...]
 
 
 def normalise(name: str) -> Normalised:
-    upper = name.upper().replace("Ё", "Е").translate(_LAT2CYR)
+    upper = name.upper().replace("PRESIDENT", "ПРЕЗИДЕНТ").replace("LIGHT", "ЛАЙТ")
+    upper = upper.replace("SH", "Ш").replace("CH", "Ч").replace("Ё", "Е").translate(_LAT2CYR)
     size = None
     m = _SIZE.search(upper)
     if m:
@@ -41,7 +46,36 @@ def normalise(name: str) -> Normalised:
         w for w in re.split(r"[^0-9А-Я%]+", text)
         if w and w not in _STOP and not w.isdigit()
     )
-    return Normalised(words, size)
+    attributes = (*_VARIANT.findall(text), *(n.replace(",", ".").replace(" ", "") for n in _NUMBER.findall(text)))
+    return Normalised(words, size, tuple(sorted(attributes)))
+
+
+def verifiable_candidates(
+    name: str, unit: str, candidates: list[MatchCandidate],
+) -> list[tuple[MatchCandidate, bool]]:
+    """Return plausible identities and whether their names can be checked without AI."""
+    receipt = normalise(name)
+    receipt_words = {word for word in receipt.words if any(c.isalpha() for c in word)} - {"КГ"}
+    if len(receipt_words) < 2 or (unit == "pcs" and receipt.size is None):
+        return []
+
+    matches = []
+    for candidate in candidates:
+        if candidate.category is None or not 1 <= candidate.category <= 101:
+            continue
+        official = normalise(candidate.name)
+        if unit == "kg" and (official.size is not None or not _PER_KG.search(candidate.name)):
+            continue
+        if receipt.size != official.size or receipt.attributes != official.attributes:
+            continue
+        exact = receipt_words.intersection(official.words)
+        if not exact or any(
+            len(word) < 2 or not any(full.startswith(word) for full in official.words)
+            for word in receipt_words - exact
+        ):
+            continue
+        matches.append((candidate, exact == receipt_words))
+    return matches
 
 
 def _word_score(receipt_word: str, official_words: tuple[str, ...]) -> float:
