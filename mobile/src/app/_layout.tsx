@@ -1,9 +1,12 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'react-native';
+import { useEffect } from 'react';
 import 'react-native-reanimated';
 
-import { colors } from '@/theme/colors';
+import { font, fontFiles } from '@/theme/fonts';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -12,31 +15,51 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-export default function RootLayout() {
-  const isLight = useColorScheme() === 'light';
-  const p = isLight ? colors.light : colors.dark;
-  const base = isLight ? DefaultTheme : DarkTheme;
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
-  const theme = {
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootStack />
+    </ThemeProvider>
+  );
+}
+
+function RootStack() {
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  const { scheme, palette: p, ready } = useTheme();
+  const loaded = (fontsLoaded || !!fontError) && ready;
+
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded]);
+
+  if (!loaded) return null;
+
+  const base = scheme === 'light' ? DefaultTheme : DarkTheme;
+  const navTheme = {
     ...base,
-    colors: {
-      ...base.colors,
-      primary: p.accent,
-      background: p.bg,
-      card: p.bg,
-      text: p.fg,
-      border: p.line,
+    colors: { ...base.colors, primary: p.accent, background: p.bg, card: p.bg, text: p.fg, border: p.line },
+    fonts: {
+      regular: { fontFamily: font.regular, fontWeight: '400' as const },
+      medium: { fontFamily: font.semibold, fontWeight: '600' as const },
+      bold: { fontFamily: font.extrabold, fontWeight: '800' as const },
+      heavy: { fontFamily: font.extrabold, fontWeight: '800' as const },
     },
   };
 
   return (
-    <ThemeProvider value={theme}>
-      <Stack>
+    <NavThemeProvider value={navTheme}>
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerTitleStyle: { fontFamily: font.extrabold, fontSize: 20 },
+        }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: 'За Ценко', presentation: 'modal' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Няма такава страница' }} />
       </Stack>
-      <StatusBar style={isLight ? 'dark' : 'light'} />
-    </ThemeProvider>
+      <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
+    </NavThemeProvider>
   );
 }
