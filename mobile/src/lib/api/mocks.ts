@@ -6,6 +6,7 @@
 // The basket maths below only imitates the backend so the screens have data.
 
 import type {
+  AuditKind,
   AuditResponse,
   BasketRequest,
   BasketResponse,
@@ -256,10 +257,15 @@ const AUDIT: AuditResponse = {
 };
 
 export const mockApi = {
+  health: () => delay(true),
   getCities: () => delay(CITIES),
   getProducts: (city: string) =>
     delay<ProductsResponse>({ city: CITIES.find((c) => c.code === city) ?? CITIES[0], date: DATE, products: PRODUCTS }),
   postBasket: (body: BasketRequest) => delay(basket(body)),
   postReceipt: (_photoUri: string) => delay(RECEIPT),
-  getAudit: () => delay(AUDIT),
+  getAudit: (filter: { kind?: AuditKind; chain?: string } = {}) =>
+    delay<AuditResponse>({
+      ...AUDIT,
+      items: AUDIT.items.filter((i) => (!filter.kind || i.kind === filter.kind) && (!filter.chain || i.chain.includes(filter.chain))),
+    }),
 };

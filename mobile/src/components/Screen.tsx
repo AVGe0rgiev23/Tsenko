@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { ServerBanner } from '@/components/ServerBanner';
 import { usePalette } from '@/theme/ThemeProvider';
 import { gutter } from '@/theme/tokens';
 
@@ -19,6 +20,7 @@ export function Screen({ children, footer, banner, scroll = true }: Props) {
   const p = usePalette();
   return (
     <View style={[styles.root, { backgroundColor: p.bg }]}>
+      <ServerBanner />
       {banner}
       {scroll ? (
         <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
