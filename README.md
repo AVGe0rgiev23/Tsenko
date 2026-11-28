@@ -30,6 +30,12 @@ Built during **LiberHack 2026** (Burgas, 27–29 November 2026).
 [kolkostruva.bg/opendata](https://kolkostruva.bg/opendata).
 Open data published by the Bulgarian Commission for Consumer Protection.
 
+## Части / Parts
+
+- `mobile/` — приложението за телефон (Expo). Как се пуска: [mobile/README.md](mobile/README.md).
+- `frontend/` — сайтът, който представя Ценко (Next.js).
+- `backend/` — API и обработка на данните (Python).
+
 ## Статус / Status
 
 В разработка. Инструкции за инсталиране ще бъдат добавени.
