@@ -1,0 +1,704 @@
+{
+  "source_date": "2026-11-27",
+  "source_archive": "https://kolkostruva.bg/opendata_files/2026-11-27.zip",
+  "verification_city_code": "07079",
+  "source_files": {
+    "Billa": "Билла (Билла България ЕООД)_130007884.csv",
+    "Kaufland": "Кауфланд България_131129282.csv",
+    "Lidl": "Лидл България_131071587.csv"
+  },
+  "products": [
+    {
+      "id": "meggle-uht-milk-32-1l",
+      "name": "Прясно мляко Meggle UHT 3,2%, 1 л",
+      "brand": "Meggle",
+      "category": 6,
+      "package": {
+        "amount": 1000,
+        "unit": "ml",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38904557",
+          "source_row": 7934
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00400141",
+          "source_row": 61271
+        }
+      ]
+    },
+    {
+      "id": "vereya-milk-3-1l",
+      "name": "Прясно мляко Верея 3%, 1 л",
+      "brand": "Верея",
+      "category": 6,
+      "package": {
+        "amount": 1000,
+        "unit": "ml",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38107134",
+          "source_row": 8254
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00400228",
+          "source_row": 61272
+        }
+      ]
+    },
+    {
+      "id": "olympus-yogurt-36-400g",
+      "name": "Кисело мляко Olympus 3,6%, 400 г",
+      "brand": "Olympus",
+      "category": 7,
+      "package": {
+        "amount": 400,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38925286",
+          "source_row": 8103
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00048050",
+          "source_row": 60561
+        }
+      ]
+    },
+    {
+      "id": "bor-chvor-yogurt-36-400g",
+      "name": "Кисело мляко Бор Чвор 3,6%, 400 г",
+      "brand": "Бор Чвор",
+      "category": 7,
+      "package": {
+        "amount": 400,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38918819",
+          "source_row": 8109
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00400301",
+          "source_row": 61276
+        }
+      ]
+    },
+    {
+      "id": "bor-chvor-probiotic-yogurt-36-400g",
+      "name": "Кисело мляко Бор Чвор Пробиотик 3,6%, 400 г",
+      "brand": "Бор Чвор",
+      "category": 7,
+      "package": {
+        "amount": 400,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38918822",
+          "source_row": 8091
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00402669",
+          "source_row": 61290
+        }
+      ]
+    },
+    {
+      "id": "vereya-yogurt-2-400g",
+      "name": "Кисело мляко Верея 2%, 400 г",
+      "brand": "Верея",
+      "category": 7,
+      "package": {
+        "amount": 400,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38910375",
+          "source_row": 8111
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00402720",
+          "source_row": 61291
+        }
+      ]
+    },
+    {
+      "id": "vereya-chudno-yogurt-25-400g",
+      "name": "Кисело мляко Верея Чудно 2,5%, 400 г",
+      "brand": "Верея",
+      "category": 7,
+      "package": {
+        "amount": 400,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38936771",
+          "source_row": 8114
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00085657",
+          "source_row": 60892
+        }
+      ]
+    },
+    {
+      "id": "sayana-pdo-cheese-700g",
+      "name": "Краве сирене Саяна ЗНП, 700 г",
+      "brand": "Саяна",
+      "category": 9,
+      "package": {
+        "amount": 700,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38954428",
+          "source_row": 8163
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "20834789",
+          "source_row": 62213
+        },
+        {
+          "chain": "Lidl",
+          "product_code": "7210152",
+          "source_row": 8295
+        }
+      ]
+    },
+    {
+      "id": "bor-chvor-lactose-free-kashkaval-200g",
+      "name": "Краве кашкавал Бор Чвор без лактоза, 200 г",
+      "brand": "Бор Чвор",
+      "category": 11,
+      "package": {
+        "amount": 200,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38932262",
+          "source_row": 8043
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00067239",
+          "source_row": 60728
+        }
+      ]
+    },
+    {
+      "id": "president-butter-125g",
+      "name": "Краве масло Président, 125 г",
+      "brand": "Président",
+      "category": 12,
+      "package": {
+        "amount": 125,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38105295",
+          "source_row": 8136
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00600181",
+          "source_row": 61309
+        }
+      ]
+    },
+    {
+      "id": "president-butter-250g",
+      "name": "Краве масло Président, 250 г",
+      "brand": "Président",
+      "category": 12,
+      "package": {
+        "amount": 250,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38105393",
+          "source_row": 8341
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00600090",
+          "source_row": 61307
+        }
+      ]
+    },
+    {
+      "id": "sayana-butter-125g",
+      "name": "Краве масло Саяна, 125 г",
+      "brand": "Саяна",
+      "category": 12,
+      "package": {
+        "amount": 125,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38938159",
+          "source_row": 8139
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00031674",
+          "source_row": 60411
+        }
+      ]
+    },
+    {
+      "id": "vereya-butter-250g",
+      "name": "Краве масло Верея, 250 г",
+      "brand": "Верея",
+      "category": 12,
+      "package": {
+        "amount": 250,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38928874",
+          "source_row": 8138
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00600632",
+          "source_row": 61313
+        }
+      ]
+    },
+    {
+      "id": "krina-bulgarian-beans-1kg",
+      "name": "Български боб Krina „Имало едно време“, 1 кг",
+      "brand": "Krina",
+      "category": 33,
+      "package": {
+        "amount": 1000,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38924012",
+          "source_row": 7374
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00045030",
+          "source_row": 60531
+        }
+      ]
+    },
+    {
+      "id": "krina-bulgarian-lentils-1kg",
+      "name": "Българска леща Krina „Имало едно време“, 1 кг",
+      "brand": "Krina",
+      "category": 34,
+      "package": {
+        "amount": 1000,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38924015",
+          "source_row": 7401
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00045022",
+          "source_row": 60529
+        }
+      ]
+    },
+    {
+      "id": "krina-pearl-rice-1kg",
+      "name": "Перлен ориз Krina, 1 кг",
+      "brand": "Krina",
+      "category": 35,
+      "package": {
+        "amount": 1000,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38139267",
+          "source_row": 18319
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "04001651",
+          "source_row": 61501
+        }
+      ]
+    },
+    {
+      "id": "barilla-farfalle-500g",
+      "name": "Фарфале Barilla, 500 г",
+      "brand": "Barilla",
+      "category": 36,
+      "package": {
+        "amount": 500,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38944137",
+          "source_row": 7609
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "04100524",
+          "source_row": 61512
+        }
+      ]
+    },
+    {
+      "id": "barilla-fusilli-500g",
+      "name": "Фусили Barilla, 500 г",
+      "brand": "Barilla",
+      "category": 36,
+      "package": {
+        "amount": 500,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38106223",
+          "source_row": 7636
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "04100321",
+          "source_row": 61509
+        }
+      ]
+    },
+    {
+      "id": "barilla-penne-rigate-500g",
+      "name": "Пене ригате Barilla, 500 г",
+      "brand": "Barilla",
+      "category": 36,
+      "package": {
+        "amount": 500,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38106222",
+          "source_row": 7623
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "04100320",
+          "source_row": 61508
+        }
+      ]
+    },
+    {
+      "id": "barilla-spaghetti-5-500g",
+      "name": "Спагети Barilla №5, 500 г",
+      "brand": "Barilla",
+      "category": 37,
+      "package": {
+        "amount": 500,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38106215",
+          "source_row": 7628
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "04100325",
+          "source_row": 61510
+        }
+      ]
+    },
+    {
+      "id": "deroni-staroselska-lyutenitsa-520g",
+      "name": "Едросмляна староселска лютеница Deroni, 520 г",
+      "brand": "Deroni",
+      "category": 49,
+      "package": {
+        "amount": 520,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38927064",
+          "source_row": 7649
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00047286",
+          "source_row": 60542
+        }
+      ]
+    },
+    {
+      "id": "deroni-cumin-lyutenitsa-510g",
+      "name": "Едросмляна лютеница Deroni с кимион, 510 г",
+      "brand": "Deroni",
+      "category": 49,
+      "package": {
+        "amount": 510,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38957506",
+          "source_row": 7645
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "20893257",
+          "source_row": 62319
+        }
+      ]
+    },
+    {
+      "id": "lavazza-qualita-rossa-ground-vacuum-250g",
+      "name": "Мляно кафе Lavazza Qualità Rossa, вакуум, 250 г",
+      "brand": "Lavazza",
+      "category": 70,
+      "package": {
+        "amount": 250,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38119476",
+          "source_row": 7477
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "02401553",
+          "source_row": 61417
+        }
+      ]
+    },
+    {
+      "id": "jacobs-monarch-intense-ground-250g",
+      "name": "Мляно кафе Jacobs Monarch Intense, 250 г",
+      "brand": "Jacobs",
+      "category": 70,
+      "package": {
+        "amount": 250,
+        "unit": "g",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38115412",
+          "source_row": 7499
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "02400327",
+          "source_row": 61405
+        }
+      ]
+    },
+    {
+      "id": "devin-mineral-water-15l",
+      "name": "Минерална вода Devin, 1,5 л",
+      "brand": "Devin",
+      "category": 73,
+      "package": {
+        "amount": 1500,
+        "unit": "ml",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38111158",
+          "source_row": 8223
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00016301",
+          "source_row": 60334
+        },
+        {
+          "chain": "Lidl",
+          "product_code": "7201073",
+          "source_row": 307
+        }
+      ]
+    },
+    {
+      "id": "bankya-mineral-water-6x15l",
+      "name": "Минерална вода Банкя, 6 × 1,5 л",
+      "brand": "Банкя",
+      "category": 73,
+      "package": {
+        "amount": 1500,
+        "unit": "ml",
+        "count": 6
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38941105",
+          "source_row": 8228
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "20825506",
+          "source_row": 62179
+        },
+        {
+          "chain": "Lidl",
+          "product_code": "0006076",
+          "source_row": 14176
+        }
+      ]
+    },
+    {
+      "id": "velingrad-mineral-water-15l",
+      "name": "Минерална вода Велинград, 1,5 л",
+      "brand": "Велинград",
+      "category": 73,
+      "package": {
+        "amount": 1500,
+        "unit": "ml",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38928236",
+          "source_row": 8226
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "00078110",
+          "source_row": 60822
+        },
+        {
+          "chain": "Lidl",
+          "product_code": "7204307",
+          "source_row": 9959
+        }
+      ]
+    },
+    {
+      "id": "gorna-banya-mineral-water-15l",
+      "name": "Минерална вода Горна Баня, 1,5 л",
+      "brand": "Горна Баня",
+      "category": 73,
+      "package": {
+        "amount": 1500,
+        "unit": "ml",
+        "count": 1
+      },
+      "match_level": "HIGH",
+      "retailers": [
+        {
+          "chain": "Billa",
+          "product_code": "38125161",
+          "source_row": 8227
+        },
+        {
+          "chain": "Kaufland",
+          "product_code": "02300025",
+          "source_row": 61388
+        }
+      ]
+    }
+  ]
+}
