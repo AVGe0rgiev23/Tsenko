@@ -77,7 +77,11 @@ def to_response(receipt: Receipt, compared: dict[str, Any] | None) -> dict[str, 
                 "status": status,
                 "match_level": c.get("match_level"),
                 "source": (
-                    {"file": c["source_file"], "date": c["source_date"]}
+                    {
+                        "file": c["source_file"],
+                        "date": c["source_date"],
+                        **({"row": c["source_row"]} if c.get("source_row") is not None else {}),
+                    }
                     if c.get("source_file") else None
                 ),
             }
