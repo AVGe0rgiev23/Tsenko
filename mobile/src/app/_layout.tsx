@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
+import { BasketProvider } from '@/lib/basket';
 import { font, fontFiles } from '@/theme/fonts';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
@@ -20,7 +21,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootStack />
+      <BasketProvider>
+        <RootStack />
+      </BasketProvider>
     </ThemeProvider>
   );
 }
@@ -56,6 +59,7 @@ function RootStack() {
           headerTitleStyle: { fontFamily: font.extrabold, fontSize: 20 },
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="basket-result" options={{ title: 'Сравнение', headerBackTitle: 'Кошница' }} />
         <Stack.Screen name="about" options={{ title: 'За Ценко', presentation: 'modal' }} />
         <Stack.Screen name="+not-found" options={{ title: 'Няма такава страница' }} />
       </Stack>

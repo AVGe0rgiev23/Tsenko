@@ -1,0 +1,149 @@
+// API contract types, copied from frontend/src/lib/api/types.ts (the website).
+// Keep both in sync; contract changes are agreed in the team doc (§17) first.
+// Field names are snake_case to match FastAPI.
+
+/** All money values are in EUR, as numbers (e.g. 2.99). */
+export type Eur = number;
+
+/** Where a number came from: the official kolkostruva.bg file and day. */
+export interface Source {
+  file: string; // e.g. "Билла (Билла България ЕООД)_130007884.csv"
+  date: string; // ISO date, e.g. "2026-11-26"
+  row?: number;
+}
+
+/** Only EXACT and HIGH matches are counted in totals (doc section 5). */
+export type MatchLevel = "EXACT" | "HIGH" | "POSSIBLE";
+
+// GET /cities --------------------------------------------------------------
+
+export interface City {
+  code: string; // ЕКАТТЕ code, e.g. "07079"
+  name: string; // e.g. "Бургас"
+}
+
+// GET /products?city= -------------------------------------------------------
+
+export interface Store {
+  id: string; // backend-generated; the source data has no store ID
+  chain: string; // e.g. "Kaufland"
+  name: string; // "Търговски обект" text from the source data
+}
+
+export interface StorePrice {
+  store: Store;
+  regular_price: Eur;
+  promo_price: Eur | null;
+  effective_price: Eur; // computed by the backend, never by the frontend
+  match_level: MatchLevel;
+  source: Source;
+}
+
+export interface Product {
+  id: string;
+  name: string; // display name of the staple product
+  category: number; // official group 1–101
+  size: number | null;
+  unit: "g" | "kg" | "ml" | "l" | "pcs" | null;
+  prices: StorePrice[];
+}
+
+export interface ProductsResponse {
+  city: City;
+  date: string;
+  products: Product[];
+}
+
+// POST /basket --------------------------------------------------------------
+
+export interface BasketRequest {
+  city: string; // City.code
+  items: { product_id: string; quantity: number }[];
+}
+
+export interface BasketLine {
+  product_id: string;
+  quantity: number;
+  effective_price: Eur;
+  line_total: Eur;
+  match_level: MatchLevel;
+  source: Source;
+}
+
+export interface StoreTotal {
+  store: Store;
+  total: Eur; // sum over available items only
+  coverage: number; // 0..1 = available items / requested items
+  missing_product_ids: string[];
+  lines: BasketLine[];
+  /** total − cheapest complete store total; null if this store is incomplete. */
+  overpay_vs_cheapest: Eur | null;
+}
+
+export interface BasketResponse {
+  city: City;
+  date: string;
+  stores: StoreTotal[];
+  /** Only among stores with 100% coverage; null if none has the full basket. */
+  cheapest_store_id: string | null;
+  min_total: Eur | null; // over complete stores
+  max_total: Eur | null; // over complete stores
+}
+
+// POST /receipt -------------------------------------------------------------
+
+/**
+ * match    = same as reported
+ * rounding = difference ≤ 0.05 €
+ * higher   = paid more than reported
+ * not_found = product not found / match not confident (shown, never counted)
+ * lower    = paid less than reported. OPEN: the doc does not say how to show this.
+ */
+export type ReceiptLineStatus = "match" | "rounding" | "higher" | "lower" | "not_found";
+
+export interface ReceiptLine {
+  text: string; // line as printed on the receipt
+  quantity: number;
+  paid_unit_price: Eur;
+  reported_price: Eur | null;
+  difference: Eur | null; // paid − reported
+  status: ReceiptLineStatus;
+  match_level: MatchLevel | null;
+  source: Source | null;
+}
+
+export interface ReceiptResponse {
+  store: Store | null;
+  date: string | null;
+  lines: ReceiptLine[];
+  summary: {
+    checked: number; // lines with a confident match
+    mismatched: number; // lines with status "higher"
+    total_difference: Eur; // sum of positive differences on counted lines
+  };
+}
+
+// GET /audit ----------------------------------------------------------------
+
+export type AuditKind =
+  | "zero_price"
+  | "non_numeric_price"
+  | "promo_above_regular"
+  | "duplicate_row"
+  | "broken_header"
+  | "invalid_category"
+  | "chain_not_reported";
+
+export interface AuditItem {
+  kind: AuditKind;
+  chain: string;
+  store_name: string | null;
+  product_name: string | null;
+  details: string;
+  source: Source;
+}
+
+export interface AuditResponse {
+  date: string;
+  items: AuditItem[];
+}
