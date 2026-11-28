@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from duckdb import DuckDBPyConnection
+
 
 DATA_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = Path(os.environ.get("TSENKO_DATABASE", DATA_DIR / "prices.duckdb"))
@@ -24,3 +26,11 @@ CREATE TABLE IF NOT EXISTS anomalies (
     product_code VARCHAR, product VARCHAR, value VARCHAR, source_file VARCHAR, source_row BIGINT
 );
 """
+
+
+def initialize_database(connection: DuckDBPyConnection) -> None:
+    with connection.cursor() as cursor:
+        cursor.begin()
+        cursor.execute(SCHEMA)
+        cursor.execute((DATA_DIR / "seed_staples.sql").read_text(encoding="utf-8"))
+        cursor.commit()

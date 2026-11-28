@@ -4,7 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from backend.app.api.basket import router as basket_router
+from backend.app.api.errors import install_error_handlers
 from backend.app.repositories.prices import list_cities
+
+from .api import audit, receipt
 
 
 class Settings(BaseSettings):
@@ -26,8 +30,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Device-Id"],
 )
+install_error_handlers(app)
+app.include_router(receipt.router)
+app.include_router(audit.router)
 
 
 @app.get("/health")
@@ -38,3 +45,6 @@ def health() -> dict[str, str]:
 @app.get("/cities")
 def cities() -> list[dict[str, str]]:
     return list_cities()
+
+
+app.include_router(basket_router)

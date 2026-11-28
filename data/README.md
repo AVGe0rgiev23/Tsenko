@@ -20,6 +20,13 @@ The API and loader use `data/prices.duckdb` by default. Set `TSENKO_DATABASE`
 for both processes to use a different path. Stop the API while running a write
 against the same local DuckDB file.
 
+The loader also creates and seeds `staple_products` from `seed_staples.sql`.
+This table stores the verified product-to-retailer-code mappings used by
+`GET /products` and `POST /basket`. To add it to a database with the 27 Nov
+archive already loaded, run `python -m data.ingest 2026-11-27 --local-only`
+with `TSENKO_DATABASE` pointing to that file. The loader seeds the table even
+when the archive is already loaded, and rerunning it preserves existing rows.
+
 The backend query functions are in `backend.app.repositories.prices`.
 `GET /cities` returns a list of `{"code": "07079", "name": "Бургас"}` objects.
 Pass the string EKATTE code to `find_stores` and its returned raw store
