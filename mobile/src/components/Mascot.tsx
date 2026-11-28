@@ -1,5 +1,14 @@
-import { Image, StyleSheet, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+  FadeIn,
+} from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { usePalette } from '@/theme/ThemeProvider';
@@ -18,11 +27,21 @@ type Props = {
 /** Ценко, the raccoon. With an optional speech bubble, as on the website. */
 export function Mascot({ says, size = 220, variant = 'full' }: Props) {
   const p = usePalette();
+  const reduce = useReducedMotion();
+  const float = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    float.set(withRepeat(withTiming(1, { duration: 2200, easing: Easing.inOut(Easing.sin) }), -1, true));
+  }, [reduce, float]);
+  // He floats and sways a little; the bubble floats with him, as on the website.
+  const floatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -float.get() * 6 }, { rotate: `${(float.get() - 0.5) * 2}deg` }],
+  }));
   return (
-    <View style={styles.root}>
+    <Animated.View style={[styles.root, floatStyle]}>
       {says ? (
         <Animated.View
-          entering={ZoomIn.springify().delay(400)}
+          entering={FadeIn.duration(300).delay(400)}
           style={[styles.bubble, { backgroundColor: p.surface, borderColor: p.line }]}>
           <AppText variant="strong" style={styles.bubbleText}>
             {says}
@@ -30,7 +49,7 @@ export function Mascot({ says, size = 220, variant = 'full' }: Props) {
           <View style={[styles.tail, { backgroundColor: p.surface, borderColor: p.line }]} />
         </Animated.View>
       ) : null}
-      <Image
+      <Animated.Image
         source={
           variant === 'face'
             ? require('../../assets/images/brand/mascot-face.png')
@@ -41,7 +60,7 @@ export function Mascot({ says, size = 220, variant = 'full' }: Props) {
         accessibilityLabel={ALT}
         accessibilityRole="image"
       />
-    </View>
+    </Animated.View>
   );
 }
 

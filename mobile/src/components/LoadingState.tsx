@@ -1,18 +1,20 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { usePalette } from '@/theme/ThemeProvider';
+import { CenkoFace } from '@/components/Cenko';
 
-/** Centered spinner with a sentence, e.g. "Зареждам продуктите…". */
+/** Ценко busily bobbing, with a sentence, e.g. "Зареждам продуктите…". */
 export function LoadingState({ text }: { text: string }) {
-  const p = usePalette();
   return (
     <View style={styles.root} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="large" color={p.accent} />
-      <AppText variant="body" color="muted">
-        {text}
-      </AppText>
+      <CenkoFace size={104} busy />
+      <Animated.View entering={FadeIn.delay(150)}>
+        <AppText variant="body" color="muted" style={styles.center}>
+          {text}
+        </AppText>
+      </Animated.View>
     </View>
   );
 }
@@ -21,6 +23,7 @@ export function LoadingState({ text }: { text: string }) {
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <View style={styles.root} accessibilityLiveRegion="assertive">
+      <CenkoFace size={88} />
       <AppText variant="title" style={styles.center}>
         Не успях да заредя данните.
       </AppText>
