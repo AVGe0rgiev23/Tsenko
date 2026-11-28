@@ -165,7 +165,13 @@ async def post_receipt(
     if cached is not None and format == "json":
         return cached
 
-    device = request.headers.get("x-device-id") or (request.client.host if request.client else "?")
+    device = (
+        request.headers.get("x-device-id")
+        # Behind Cloudflare Tunnel every request comes from 127.0.0.1; Cloudflare
+        # passes the phone's real address in this header.
+        or request.headers.get("cf-connecting-ip")
+        or (request.client.host if request.client else "?")
+    )
     if cached is None and not rate.allow(device[:64]):
         raise ApiError("rate_limited")
 

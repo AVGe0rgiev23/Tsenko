@@ -160,6 +160,15 @@ class ReceiptApiTest(unittest.TestCase):
         self.assertEqual(self.post(make_jpeg(color="blue"), headers={"X-Device-Id": "a"}).status_code, 429)
         self.assertEqual(self.post(make_jpeg(color="green"), headers={"X-Device-Id": "b"}).status_code, 200)
 
+    def test_rate_limit_behind_cloudflare_uses_the_real_address(self):
+        app.dependency_overrides[receipt_api.get_limiter] = lambda: limiter
+        limiter = RateLimiter(per_minute=1, daily_cap=100)
+        a = {"CF-Connecting-IP": "203.0.113.1"}
+        b = {"CF-Connecting-IP": "203.0.113.2"}
+        self.assertEqual(self.post(make_jpeg(color="red"), headers=a).status_code, 200)
+        self.assertEqual(self.post(make_jpeg(color="blue"), headers=a).status_code, 429)
+        self.assertEqual(self.post(make_jpeg(color="green"), headers=b).status_code, 200)
+
     def test_same_photo_twice_uses_the_ai_once(self):
         first, second = self.post(), self.post()
         self.assertEqual(first.json(), second.json())
