@@ -5,6 +5,11 @@ loads them into DuckDB. Also holds the data-access functions the backend uses.
 
 Raw archives go in `data/raw/` and are not committed.
 
+The `categories` table loads the 101 Bulgarian names from the
+[КЗП product picker](https://kolkostruva.bg/compare?city=7079) at database
+initialization. Each link's `set` value is the code in `prices.category`.
+The checked-in seed lets the database load the names offline.
+
 From the repository root, install `backend/requirements.txt` and load one day:
 
 ```sh
