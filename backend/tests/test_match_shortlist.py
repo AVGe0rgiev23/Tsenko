@@ -69,3 +69,28 @@ class PlainNameTest(unittest.TestCase):
     def test_different_fat_does_not_match(self):
         from backend.app.services.match_shortlist import verifiable_candidates
         self.assertEqual(verifiable_candidates("ПРЯСНО МЛЯКО 3%", "pcs", self.cands("Прясно мляко 3,5%")), [])
+
+
+class LidlReceiptTest(unittest.TestCase):
+    """Real names from Лидл Бургас 0244, receipt and official file of 19.11.2026."""
+
+    def cands(self, *items):
+        return [MatchCandidate(product_code=c, name=n, category=cat, price_cents=p) for c, n, cat, p in items]
+
+    def test_produce_by_the_kg_matches_its_identical_name(self):
+        from backend.app.services.match_shortlist import verifiable_candidates
+        stock = self.cands(("0080000", "Банани на кг", 52, 169), ("0081500", "Био банани на кг", 52, 204),
+                           ("0080135", "Портокали на кг", 51, 159))
+        found = verifiable_candidates("БАНАНИ НА КГ", "kg", stock)
+        self.assertEqual([(c.product_code, direct) for c, direct in found], [("0080000", True)])
+
+    def test_one_word_is_not_enough_for_packaged_goods(self):
+        from backend.app.services.match_shortlist import verifiable_candidates
+        self.assertEqual(verifiable_candidates("ИЗВАРА", "pcs", self.cands(("7207282", "Извара", 14, 194))), [])
+
+    def test_fat_written_differently_is_the_same_fat(self):
+        from backend.app.services.match_shortlist import normalise, verifiable_candidates
+        self.assertEqual(normalise("ИЗВАРА 9 %").attributes, normalise("Извара 9,0%").attributes)
+        stock = self.cands(("0002564", "Извара 4,2%", 14, 153), ("5500741", "Извара 9,0%", 14, 163))
+        found = verifiable_candidates("ИЗВАРА 9 %", "pcs", stock)
+        self.assertEqual([c.product_code for c, _ in found], ["5500741"])

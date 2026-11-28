@@ -23,6 +23,7 @@ _UNIT_FACTOR = {"КГ": ("Г", 1000), "ГР": ("Г", 1), "Г": ("Г", 1), "Л": 
 _STOP = {"И", "С", "ЗА", "ОТ", "НА", "В", "SB", "СБ", "ЗНП", "БДС"}
 _VARIANT = re.compile(r"\b(?:БИО|БЕЗ|ЛАЙТ|ЛАЦТОСЕ|ЛАКТОЗА|ЗНП|БДС|ПЪЛНОЗЪРНЕСТ\w*)\b")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?\s*%?")
+_PERCENT = re.compile(r"\d+(?:[.,]\d+)?\s*%")
 _PER_KG = re.compile(r"\b(?:КГ|KG)\.?\s*$", re.IGNORECASE)
 
 
@@ -42,12 +43,23 @@ def normalise(name: str) -> Normalised:
         unit, factor = _UNIT_FACTOR[m.group(2)]
         size = (unit, round(float(m.group(1).replace(",", ".")) * factor))
     text = _SIZE.sub(" ", upper)
+    # Percentages are attributes, not words: "9 %", "9%" and "9,0%" are the same fat.
     words = tuple(
-        w for w in re.split(r"[^0-9А-Я%]+", text)
-        if w and w not in _STOP and not w.isdigit()
+        w for w in re.split(r"[^0-9А-Я%]+", _PERCENT.sub(" ", text))
+        if w and w not in _STOP and not w.isdigit() and w != "%"
     )
-    attributes = (*_VARIANT.findall(text), *(n.replace(",", ".").replace(" ", "") for n in _NUMBER.findall(text)))
+    attributes = (*_VARIANT.findall(text), *(_number(n) for n in _NUMBER.findall(text)))
     return Normalised(words, size, tuple(sorted(attributes)))
+
+
+def _number(raw: str) -> str:
+    """"9,0 %" -> "9%", "3.5%" -> "3.5%", "500" -> "500"."""
+    value = raw.replace(" ", "").replace(",", ".")
+    percent = value.endswith("%")
+    number = value.rstrip("%")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    return number + ("%" if percent else "")
 
 
 def verifiable_candidates(
@@ -56,7 +68,10 @@ def verifiable_candidates(
     """Return plausible identities and whether their names can be checked without AI."""
     receipt = normalise(name)
     receipt_words = {word for word in receipt.words if any(c.isalpha() for c in word)} - {"КГ"}
-    if len(receipt_words) < 2:
+    # One word is enough only for produce sold by the kg ("БАНАНИ НА КГ"): the
+    # official name must then also be per kg and identical (checked below).
+    has_percent = any(a.endswith("%") for a in receipt.attributes)
+    if len(receipt_words) < (1 if unit == "kg" or has_percent else 2):
         return []
     if unit == "pcs" and receipt.size is None:
         # Some chains (Lidl) print the same short name as the official file, with no
@@ -86,6 +101,8 @@ def verifiable_candidates(
             for word in receipt_words - exact
         ):
             continue
+        if len(receipt_words) == 1 and exact != {w for w in official.words if any(c.isalpha() for c in w)} - {"КГ"}:
+            continue  # a one-word name must be the whole official name, not part of it
         matches.append((candidate, exact == receipt_words))
     return matches
 
@@ -111,6 +128,11 @@ def score(receipt_name: str, official_name: str) -> float:
     if not r.words:
         return 0.0
     words = sum(_word_score(w, o.words) for w in r.words) / len(r.words)
+    r_pct = {a for a in r.attributes if a.endswith("%")}
+    o_pct = {a for a in o.attributes if a.endswith("%")}
+    if r_pct and o_pct:
+        # Fat or alcohol percentage: same is a strong hint, different is a different product.
+        words = words + 0.3 if r_pct == o_pct else words * 0.5
     if r.size and o.size:
         # Different package size is a different product (team doc, section 5).
         return words + 0.5 if r.size == o.size else words * 0.3
