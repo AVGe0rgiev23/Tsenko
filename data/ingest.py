@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from itertools import chain as chain_lines
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 import duckdb
@@ -22,6 +22,7 @@ FIRST_DAY = date(2025, 11, 1)
 EURO_START = date(2026, 1, 1)
 ARCHIVE_URL = "https://kolkostruva.bg/opendata_files/{day}.zip"
 EKATTE_URL = "https://www.nsi.bg/nrnm/ekatte/territorial-units/json"
+USER_AGENT = "Tsenko/1.0 (public archive importer)"
 HEADER = (
     "Населено място", "Търговски обект", "Наименование на продукта",
     "Код на продукта", "Категория", "Цена на дребно", "Цена в промоция",
@@ -37,7 +38,8 @@ def download(url: str, target: Path) -> None:
     with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".part", delete=False) as output:
         partial = Path(output.name)
     try:
-        with urlopen(url, timeout=60) as response, partial.open("wb") as output:
+        request = Request(url, headers={"User-Agent": USER_AGENT})
+        with urlopen(request, timeout=60) as response, partial.open("wb") as output:
             shutil.copyfileobj(response, output)
         if target.suffix == ".zip":
             with ZipFile(partial):
