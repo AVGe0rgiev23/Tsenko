@@ -7,7 +7,7 @@ needs_review instead of being guessed.
 
 import re
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
 from .receipt_models import Receipt, ReceiptLine, ReviewItem, parse_price_cents
@@ -136,14 +136,22 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
                     update={"discount_cents": prev.discount_cents + abs(line_total)}
                 )
                 continue
+            qty = _parse_qty(item.get("qty", "1"))
+            printed_price = str(item.get("unit_price") or "").strip()
+            if printed_price:
+                unit_price_cents = parse_price_cents(printed_price)
+            else:
+                # Not printed (weighed goods): work it out from the printed total.
+                unit_price_cents = max(1, int((Decimal(line_total) / qty).quantize(Decimal(1), rounding=ROUND_HALF_UP)))
             lines.append(
                 ReceiptLine(
                     line_no=line_no,
                     name_raw=_receipt_text(item.get("text")) or "?",
-                    qty=_parse_qty(item.get("qty", "1")),
+                    qty=qty,
                     unit="kg" if item.get("unit") == "kg" else "pcs",
-                    unit_price_cents=parse_price_cents(str(item.get("unit_price", ""))),
+                    unit_price_cents=unit_price_cents,
                     line_total_cents=line_total,
+                    unit_price_printed=bool(printed_price),
                 )
             )
         except (ValueError, InvalidOperation, TypeError, AttributeError):

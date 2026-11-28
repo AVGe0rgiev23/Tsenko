@@ -23,6 +23,9 @@ class ReceiptLine(_Frozen):
     unit: Literal["pcs", "kg"]
     unit_price_cents: int = Field(gt=0)
     line_total_cents: int = Field(gt=0)
+    # False when the receipt printed no unit price (weighed goods often show only
+    # weight and total); unit_price_cents is then line_total / qty, worked out in code.
+    unit_price_printed: bool = True
     # Discount printed on the receipt for this line, as a positive number.
     discount_cents: int = Field(default=0, ge=0)
 

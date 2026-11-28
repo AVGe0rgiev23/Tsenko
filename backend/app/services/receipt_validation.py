@@ -22,7 +22,7 @@ def validate_receipt(
         expected = (line.qty * line.unit_price_cents).quantize(
             Decimal(1), rounding=ROUND_HALF_UP
         )
-        if abs(int(expected) - line.line_total_cents) > LINE_TOLERANCE_CENTS:
+        if line.unit_price_printed and abs(int(expected) - line.line_total_cents) > LINE_TOLERANCE_CENTS:
             problems.append(
                 ReviewItem(
                     line_no=line.line_no,

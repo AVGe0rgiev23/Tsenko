@@ -83,3 +83,24 @@ class ValidationTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeighedGoodsTest(unittest.TestCase):
+    """Kaufland prints only weight and total for weighed goods (real receipt, 28.11)."""
+
+    def test_missing_unit_price_is_worked_out_and_not_flagged(self):
+        lines = [
+            {"text": "Краставици (кг)", "qty": "0,292", "unit": "kg", "unit_price": "", "line_total": "0,35"},
+            {"text": "Домати (кг)", "qty": "0,496", "unit": "kg", "unit_price": "", "line_total": "1,17"},
+            {"text": "Пилешко филе охл.", "qty": "0,434", "unit": "kg", "unit_price": "", "line_total": "3,32"},
+        ]
+        receipt = validate_receipt(build_receipt(raw(lines=lines, total="4,84")))
+        self.assertTrue(receipt.is_valid, receipt.needs_review)
+        self.assertEqual([l.unit_price_printed for l in receipt.lines], [False, False, False])
+        self.assertEqual(receipt.lines[1].unit_price_cents, 236)   # 1,17 / 0,496
+        self.assertEqual(receipt.lines[1].paid_unit_cents, 236)
+
+    def test_printed_unit_price_is_still_checked(self):
+        lines = [{"text": "Домати (кг)", "qty": "0,496", "unit": "kg", "unit_price": "9,99", "line_total": "1,17"}]
+        receipt = validate_receipt(build_receipt(raw(lines=lines, total="1,17")))
+        self.assertEqual(receipt.needs_review[0].line_no, 1)
