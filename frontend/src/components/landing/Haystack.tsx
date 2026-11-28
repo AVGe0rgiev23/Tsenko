@@ -52,7 +52,7 @@ export function Haystack() {
       ref={sectionRef}
       aria-labelledby="haystack-title"
       data-mascot="Ровя в държавните данни като в кофа. Намирам какво ли не."
-      className={reduce ? "py-10" : "relative h-[340vh]"}
+      className={reduce ? "py-10" : "relative h-[260vh]"}
     >
       <div className={reduce ? "" : "sticky top-0 flex h-dvh items-center pt-16"}>
         <div className="grid w-full grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">

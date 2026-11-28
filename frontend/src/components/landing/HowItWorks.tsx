@@ -60,7 +60,7 @@ export function HowItWorks() {
 
   const intro = (
     <div className="flex w-[min(82vw,440px)] shrink-0 flex-col gap-5">
-      <p className="text-[13px] font-semibold text-accent">С какво помага {M}</p>
+      <p className="text-[13px] font-semibold text-accent">Приложението · с какво помага {M}</p>
       <h2 id="how-title" className="text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[56px]">
         {M} помага в три неща.
       </h2>
@@ -75,6 +75,7 @@ export function HowItWorks() {
         {PANELS.map((p) => (
           <Panel key={p.n} {...p} tilt={null} />
         ))}
+        <Roadmap />
       </section>
     );
   }
@@ -97,9 +98,36 @@ export function HowItWorks() {
           {PANELS.map((p) => (
             <Panel key={p.n} {...p} tilt={tilt} />
           ))}
+          <Roadmap />
         </motion.div>
       </div>
     </section>
+  );
+}
+
+// Ideas from the team brief ("Possible extras") — shown as the next version, not as done.
+const NEXT = [
+  { title: "История на цената", text: "Как се е движила цената на продукта. Архивите стигат до ноември 2025." },
+  { title: "Кой вдигна цените", text: "Седмичен списък с поскъпванията по вериги." },
+  { title: "Сигнал за по-евтино", text: "Известие, когато продукт от кошницата ти поевтинее другаде." },
+  { title: "Карта за споделяне", text: "„Надплащам толкова на седмица“ — с числата от твоята кошница." },
+];
+
+function Roadmap() {
+  return (
+    <article className="flex w-[min(86vw,560px)] shrink-0 flex-col gap-6">
+      <p className="text-[13px] font-semibold text-accent">Следващата версия</p>
+      <h3 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Какво още ще прави {M}</h3>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+        {NEXT.map((item) => (
+          <li key={item.title} className="flex flex-col gap-1 rounded-xl border border-line p-4">
+            <span className="font-extrabold">{item.title}</span>
+            <span className="text-[14px] leading-snug text-muted">{item.text}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-[13px] text-muted">Идеи от плана на отбора, след хакатона.</p>
+    </article>
   );
 }
 
