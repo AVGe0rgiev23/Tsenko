@@ -5,7 +5,7 @@ directly: it copies prices as printed, and code converts them to cents.
 """
 
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -30,6 +30,10 @@ class ReceiptLine(_Frozen):
     def paid_cents(self) -> int:
         """What the customer paid for this line after its discount."""
         return self.line_total_cents - self.discount_cents
+
+    @property
+    def paid_unit_cents(self) -> int:
+        return int((self.paid_cents / self.qty).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 class ReviewItem(_Frozen):

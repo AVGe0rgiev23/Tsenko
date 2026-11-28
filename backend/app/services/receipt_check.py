@@ -39,7 +39,7 @@ def not_compared(receipt: Receipt) -> dict[str, Any]:
             {
                 "line_no": line.line_no,
                 "status": "not_found",
-                "paid_cents": line.paid_cents,
+                "paid_cents": line.paid_unit_cents,
                 "reported_cents": None,
                 "product_code": None,
                 "match_level": None,
@@ -63,10 +63,15 @@ def to_response(receipt: Receipt, compared: dict[str, Any] | None) -> dict[str, 
     for line in receipt.lines:
         c = by_no.get(line.line_no, {})
         qty = int(line.qty) if line.unit == "pcs" and line.qty == int(line.qty) else float(line.qty)
-        unit_paid_cents = round(line.paid_cents / line.qty) if line.unit == "pcs" else line.unit_price_cents
+        unit_paid_cents = c.get("paid_cents", line.paid_unit_cents)
         reported = c.get("reported_cents")
         status = c.get("status", "not_found")
         counted = status != "not_found" and reported is not None
+        source = None
+        if c.get("source_file"):
+            source = {"file": c["source_file"], "date": c["source_date"]}
+            if c.get("source_row") is not None:
+                source["row"] = c["source_row"]
         lines.append(
             {
                 "text": line.name_raw,
@@ -76,10 +81,7 @@ def to_response(receipt: Receipt, compared: dict[str, Any] | None) -> dict[str, 
                 "difference": _eur(int(unit_paid_cents) - reported) if counted else None,
                 "status": status,
                 "match_level": c.get("match_level"),
-                "source": (
-                    {"file": c["source_file"], "date": c["source_date"]}
-                    if c.get("source_file") else None
-                ),
+                "source": source,
             }
         )
     summary = (compared or {}).get("summary") or {}
