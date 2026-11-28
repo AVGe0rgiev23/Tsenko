@@ -16,12 +16,12 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { daily, dirty, promo, SOURCE } from "@/content/facts";
+import { daily, dirty, SOURCE } from "@/content/facts";
 import { brand } from "@/design/brand";
 
 const PER_DOT = 250;
 const DOTS = Math.round(daily.rows / PER_DOT);
-const BAD_ROWS = dirty.zeroPrices + dirty.nonNumericPrices + dirty.duplicateRows + promo.rowsAboveRegular;
+const BAD_ROWS = dirty.flaggedRows;
 const BAD_DOTS = Math.round(BAD_ROWS / PER_DOT);
 
 // Scroll phases (0..1 of the pinned section).
@@ -73,7 +73,7 @@ export function Haystack() {
               <p className="text-[13px] font-semibold text-muted">Светещите точки</p>
               <p className="text-6xl font-extrabold tracking-[-0.04em] text-hot lg:text-8xl">{fmt(BAD_ROWS)}</p>
               <p className="text-lg leading-relaxed lg:text-xl">
-                проблемни реда: нулеви цени, „цени“, които не са числа, дубликати и „промоции“ над редовната цена.
+                реда с нулева цена, повторен запис или „промоция“ над редовната цена.
               </p>
             </Caption>
             <Caption progress={scrollYProgress} range={[0.86, 0.92, 0.98, 1]} static={!!reduce} last>
@@ -82,7 +82,7 @@ export function Haystack() {
                 <br />
                 <span className="text-accent">{brand.mascotName} ги намери.</span>
               </p>
-              <a href={SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted underline hover:text-fg">
+              <a href={SOURCE.archive26} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted underline hover:text-fg">
                 Източник: {SOURCE.name}, архив {daily.date}
               </a>
             </Caption>

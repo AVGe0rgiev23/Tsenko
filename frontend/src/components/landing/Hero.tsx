@@ -38,7 +38,7 @@ export function Hero() {
           </motion.p>
 
           <h1 className="text-[42px] font-extrabold [font-variant-numeric:proportional-nums] leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[72px]">
-            <RevealWords text={"Държавата събира 1,1 милиона цени всеки ден."} className="block" />
+            <RevealWords text={"В един дневен архив на КЗП има 1,1 милиона ценови записа."} className="block" />
             <RevealWords
               text="Никой не ги проверява."
               delay={0.45}
@@ -85,8 +85,8 @@ export function Hero() {
           <LiveMascot
             bubble={
               <>
-                {butter.high.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} € за масло, което през
-                улицата е {butter.low.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} €?!
+                {butter.high.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} € за масло, което в друг
+                магазин в Бургас е {butter.low.price.toLocaleString("bg-BG", { minimumFractionDigits: 2 })} €?!
               </>
             }
           />
@@ -95,7 +95,7 @@ export function Hero() {
 
       <ButterScale />
       <p className="sr-only">
-        Всеки ден около {daily.rows.toLocaleString("bg-BG")} цени от {daily.stores} магазина.
+        На {daily.date} има {daily.rows.toLocaleString("bg-BG")} записа от {daily.stores} търговски обекта.
       </p>
     </section>
   );
@@ -223,8 +223,9 @@ function ButterScale() {
           В различните магазини на {butter.high.chain} в {butter.city} — от {eur(butter.high.price)} до{" "}
           {eur(butter.high.max)} €.
         </span>
-        <a href={SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">
-          Източник: {SOURCE.name}, архив {butter.date}
+        <a href={SOURCE.archive26} target="_blank" rel="noopener noreferrer" className="underline hover:text-fg">
+          Източник: {SOURCE.name}, архив {butter.date}, Kaufland ред {butter.low.row}, Billa редове{" "}
+          {butter.high.row} и {butter.high.maxRow}
         </a>
       </figcaption>
     </motion.figure>

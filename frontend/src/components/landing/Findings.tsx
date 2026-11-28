@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CountUp, FadeUp, GrowBar, StrikeThrough } from "@/components/motion/Motion";
+import { CountUp, FadeUp, GrowBar } from "@/components/motion/Motion";
 import { dirty, myth, promo, SOURCE } from "@/content/facts";
 import { brand } from "@/design/brand";
 
@@ -29,7 +29,7 @@ export function Findings() {
         figure={
           <div className="flex flex-col gap-5">
             <p className="text-[13px] font-semibold text-muted">
-              Пример: {promo.example.product}, {promo.example.chain}
+              Пример: {promo.example.product}, {promo.example.chain}, ред {promo.example.row}
             </p>
             <Bar label="Редовна цена" value={`${eur(promo.example.regular)} €`} fraction={promo.example.regular / promo.example.promo} tone="muted" />
             <Bar label="„Промоция“" value={`${eur(promo.example.promo)} €`} fraction={1} tone="hot" delay={0.25} />
@@ -47,7 +47,7 @@ export function Findings() {
           магазина. Още <b>{num(promo.equalRows)}</b> реда са с „промоция“, равна на редовната цена.
         </p>
         <p className="text-[15px] text-muted">
-          Най-вероятно грешки при подаването. Но никой не ги е хванал.
+          Тези стойности са в публикувания архив на КЗП.
         </p>
       </Finding>
 
@@ -55,11 +55,10 @@ export function Findings() {
         index="02"
         mascot="Цена: 0,00 €. Ако беше вярно, щях да напълня цялата кошница."
         title="Държавните данни са мръсни"
-        source={`архиви ${dirty.date} и ${dirty.recheck.date}`}
+        source={`архив ${dirty.date}`}
         figure={
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
             <Stat value={dirty.zeroPrices} label="цени, равни на нула" />
-            <Stat value={dirty.nonNumericPrices} label="„цени“, които не са числа" />
             <Stat value={dirty.duplicateRows} label="дублирани реда" />
             <Stat value={dirty.brokenHeaderFiles} label="файла със счупени заглавия" />
             <div className="col-span-2 flex flex-col gap-1 border-t border-line pt-5">
@@ -75,7 +74,7 @@ export function Findings() {
           <CountUp value={dirty.recheck.zeroPrices} />
         </BigNumber>
         <p className="text-lg leading-relaxed">
-          нулеви цени на {dirty.recheck.date}. <b>{dirty.recheck.zeroPricesKaufland}</b> от тях са в данните на
+          нулеви цени на <a className="underline" href={SOURCE.archive27}>{dirty.recheck.date}</a>. <b>{dirty.recheck.zeroPricesKaufland}</b> от тях са в данните на
           Kaufland.
         </p>
         <p className="text-[15px] text-muted">
@@ -85,14 +84,13 @@ export function Findings() {
 
       <Finding
         index="03"
-        mascot="Не е по-скъпо в Бургас. По-скъпо е през улицата."
+        mascot="За много продукти най-ниските цени в двата града съвпадат."
         title={
           <>
-            <StrikeThrough>„В Бургас е по-скъпо, отколкото в София.“</StrikeThrough>{" "}
-            <span className="text-accent">Не е.</span>
+            <span className="text-accent">Бургас и София</span>{" "}в един дневен архив
           </>
         }
-        source={`архив ${myth.date}, един и същ код на продукта`}
+        source={`архив ${myth.date}, най-ниска редовна цена за същия код и верига`}
         figure={
           <div className="flex flex-col gap-6">
             <p className="text-[13px] font-semibold text-muted">Същият продукт на същата верига: Бургас срещу София</p>
@@ -112,10 +110,10 @@ export function Findings() {
           <CountUp value={100} suffix="%" />
         </BigNumber>
         <p className="text-lg leading-relaxed">
-          от продуктите на Lidl струват еднакво в Бургас и в София. При Kaufland — всички без един.
+          от сравнените продукти на Lidl и Kaufland имат еднаква най-ниска редовна цена в двата града.
         </p>
         <p className="text-[15px] text-muted">
-          Разликата не е между градовете. Тя е между веригите — на една и съща улица.
+          Сравнението обхваща продуктите с един и същ код, налични и в двата града на {myth.date}.
         </p>
       </Finding>
     </section>
@@ -145,7 +143,7 @@ function Finding({
         <p className="text-[13px] font-semibold text-muted">{index}</p>
         <h3 className="text-[28px] font-extrabold leading-tight tracking-tight lg:text-4xl">{title}</h3>
         {children}
-        <a href={SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted underline hover:text-fg">
+        <a href={SOURCE.archive26} target="_blank" rel="noopener noreferrer" className="text-[13px] text-muted underline hover:text-fg">
           Източник: {SOURCE.name}, {source}
         </a>
       </FadeUp>
