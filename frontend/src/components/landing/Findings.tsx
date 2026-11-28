@@ -25,7 +25,7 @@ export function Findings() {
         <FadeUp className="flex flex-col gap-3">
           <p className="text-[13px] font-semibold text-accent">Какво изрови {brand.mascotName}</p>
           <h2 id="findings-title" className="max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] lg:text-[52px]">
-            Три неща, които никой не беше проверил.
+            Три неща в държавните архиви, които всеки може да провери.
           </h2>
         </FadeUp>
         {/* Ценко in full: checked the data, not impressed. Mint outline = the sticker look of the basket mascot. */}
