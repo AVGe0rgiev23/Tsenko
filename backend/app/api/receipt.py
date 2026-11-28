@@ -4,7 +4,7 @@ The photo is kept in memory only and dropped when the request ends.
 """
 
 from datetime import date
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request, UploadFile
@@ -16,7 +16,8 @@ from ..services.ai_client import AIClient, AIUnavailable, make_ai_client
 from ..services.image_prep import NotAnImage, prepare_image
 from ..services.rate_limit import RateLimiter
 from ..services.result_cache import ResultCache
-from ..services.receipt_check import Comparer, ReceiptUnreadable, check_receipt, not_compared
+from ..services.receipt_check import Comparer, ReceiptUnreadable, check_receipt
+from ..services.receipt_compare import compare_receipt
 from .errors import ApiError
 
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -45,9 +46,8 @@ def get_ai_client() -> AIClient:
     return make_ai_client(s.ai_provider.strip().lower(), s.ai_api_key, s.ai_model)
 
 
-def get_comparer() -> Comparer:
-    # Replaced by KBPozharliev23's compare_receipt() when it lands.
-    return not_compared
+def get_comparer(ai: AIClient = Depends(get_ai_client)) -> Comparer:
+    return partial(compare_receipt, ai=ai)
 
 
 def get_data_range() -> tuple[date, date] | None:
