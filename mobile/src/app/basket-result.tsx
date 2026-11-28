@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { CenkoSays, type Mood } from '@/components/Cenko';
 import { HeroNumber } from '@/components/HeroNumber';
 import { ErrorState, LoadingState } from '@/components/LoadingState';
 import { MockBanner } from '@/components/MockBanner';
@@ -40,6 +42,7 @@ export default function BasketResultScreen() {
   if (count === 0) {
     return (
       <Screen footer={back}>
+        <CenkoSays text="Кошницата е празна. Няма какво да сравня." />
         <AppText variant="title">Кошницата е празна.</AppText>
         <AppText variant="body">Добави продукти, за да ги сравним.</AppText>
       </Screen>
@@ -67,9 +70,11 @@ export default function BasketResultScreen() {
     .filter((s) => s.missing_product_ids.length > 0)
     .sort((a, b) => b.lines.length - a.lines.length || a.total - b.total);
   const cheapest = complete.find((s) => s.store.id === data.cheapest_store_id) ?? null;
+  const says = verdict(complete, cheapest);
 
   return (
     <Screen banner={banner} footer={back}>
+      <CenkoSays mood={says.mood} text={says.text} />
       <Answer data={data} complete={complete} cheapest={cheapest} count={count} cityName={city.name} />
 
       {complete.length > 1 ? (
@@ -86,14 +91,15 @@ export default function BasketResultScreen() {
           <AppText variant="title">Магазини с цялата кошница</AppText>
           <AppText variant="label">Докосни магазин, за да видиш цените по продукти.</AppText>
           {complete.map((s, i) => (
-            <StoreRow
-              key={s.store.id}
-              store={s}
-              rank={i + 1}
-              cheapest={s.store.id === data.cheapest_store_id}
-              requested={count}
-              names={names}
-            />
+            <Animated.View key={s.store.id} entering={FadeInDown.delay(250 + Math.min(i, 8) * 70).duration(320)}>
+              <StoreRow
+                store={s}
+                rank={i + 1}
+                cheapest={s.store.id === data.cheapest_store_id}
+                requested={count}
+                names={names}
+              />
+            </Animated.View>
           ))}
         </View>
       ) : null}
@@ -115,6 +121,18 @@ export default function BasketResultScreen() {
       ) : null}
     </Screen>
   );
+}
+
+/** What Ценко says about the comparison. */
+function verdict(complete: StoreTotal[], cheapest: StoreTotal | null): { mood: Mood; text: string } {
+  if (complete.length === 0) return { mood: 'neutral', text: 'Никъде няма всичко. Ето кой какво има.' };
+  if (complete.length === 1) return { mood: 'neutral', text: `Само ${complete[0].store.chain} има всичко.` };
+  const worst = worstOverpay(complete) ?? 0;
+  if (worst === 0) return { mood: 'happy', text: 'Навсякъде струва еднакво. Рядкост.' };
+  return {
+    mood: 'happy',
+    text: `Пазарувай в ${cheapest?.store.chain ?? 'най-евтиния'} и спестяваш до ${formatEur(worst)}.`,
+  };
 }
 
 /** The biggest overpay among complete stores, as the backend gave it (picking, not calculating). */

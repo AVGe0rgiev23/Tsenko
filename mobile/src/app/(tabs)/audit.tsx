@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { CenkoSays } from '@/components/Cenko';
 import { HeroNumber } from '@/components/HeroNumber';
 import { ErrorState, LoadingState } from '@/components/LoadingState';
 import { MockBanner } from '@/components/MockBanner';
@@ -52,6 +54,7 @@ export default function AuditScreen() {
   if (!hero) {
     return (
       <Screen banner={banner}>
+        <CenkoSays mood="happy" text="Днес данните са чисти. Рядко се случва." />
         <AppText variant="display">Няма находки{date ? ` за ${date}` : ''}.</AppText>
         <AppText variant="bodyLarge">Днес не открихме проблеми в държавните данни.</AppText>
       </Screen>
@@ -62,6 +65,7 @@ export default function AuditScreen() {
 
   return (
     <Screen banner={banner}>
+      <CenkoSays mood="angry" text="Проверих държавните данни. Не съм впечатлен." />
       <HeroNumber
         label={`В държавните данни${date ? ` · ${date}` : ''}`}
         value={`${formatInt(hero.count)}${hero.atLeast ? '+' : ''}`}
@@ -146,7 +150,11 @@ function KindSection({ count, items }: { count: KindCount; items: AuditItem[] })
         {info.explain}
       </AppText>
       {visible.map((item, i) => (
-        <AuditCard key={`${item.source.file}-${item.source.row ?? i}-${i}`} item={item} />
+        <Animated.View
+          key={`${item.source.file}-${item.source.row ?? i}-${i}`}
+          entering={FadeInDown.delay(Math.min(i, 6) * 60).duration(320)}>
+          <AuditCard item={item} />
+        </Animated.View>
       ))}
       {more > 0 ? (
         <Pressable onPress={() => setAll(true)} accessibilityRole="button" style={styles.more}>

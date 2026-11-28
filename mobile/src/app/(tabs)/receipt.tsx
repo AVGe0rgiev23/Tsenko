@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { CenkoSays, type Mood } from '@/components/Cenko';
 import { HeroNumber } from '@/components/HeroNumber';
 import { LoadingState } from '@/components/LoadingState';
 import { MockBanner } from '@/components/MockBanner';
@@ -44,6 +46,14 @@ const errorText = (e: unknown) =>
 /** The backend says this when the receipt is from a day whose prices come out tomorrow (D+1). */
 const isNotPublishedYet = (data: ReceiptResponse) =>
   data.needs_review.some((r) => r.reason.includes('не са публикувани'));
+
+/** What Ценко says about the result, and how he feels about it. */
+function verdict({ checked, mismatched, total_difference }: ReceiptResponse['summary']): { mood: Mood; text: string } {
+  if (total_difference > 0) return { mood: 'angry', text: `Надплатил си ${formatEur(total_difference)}. Ето къде.` };
+  if (checked === 0) return { mood: 'neutral', text: 'Не намерих тези продукти сигурно в данните. Не гадая.' };
+  if (mismatched === 0) return { mood: 'happy', text: 'Всичко съвпада. Браво на магазина.' };
+  return { mood: 'happy', text: 'Платил си по-малко от обявеното. Не се оплаквам.' };
+}
 
 const productWord = (n: number) => (n === 1 ? 'продукт' : 'продукта');
 
@@ -157,7 +167,7 @@ export default function ReceiptScreen() {
             </>
           }>
           <View accessibilityLiveRegion="assertive" style={styles.block}>
-            <AppText variant="title">Не успях да проверя бележката.</AppText>
+            <CenkoSays text="Не успях да проверя бележката." />
             <AppText variant="bodyLarge">{step.message}</AppText>
           </View>
         </Screen>
@@ -187,6 +197,7 @@ export default function ReceiptScreen() {
     default:
       return (
         <Screen banner={banner} footer={photoButtons('Снимай бележката')}>
+          <CenkoSays text="Снимай бележката. Ще проверя всеки ред." />
           <HeroNumber
             label="Над обявеното пред КЗП"
             value="–,–– €"
@@ -247,6 +258,7 @@ function ResultView({
   const { summary, store, date } = data;
   const overpaid = summary.total_difference > 0;
   const notFound = data.lines.filter((l) => l.status === 'not_found').length;
+  const says = verdict(summary);
 
   return (
     <Screen
@@ -278,6 +290,7 @@ function ResultView({
           />
         </>
       }>
+      <CenkoSays mood={says.mood} text={says.text} />
       <HeroNumber
         label={store ? `Над обявеното пред КЗП · ${store.chain}` : 'Над обявеното пред КЗП'}
         value={overpaid ? formatEurDiff(summary.total_difference) : formatEur(0)}
@@ -291,7 +304,9 @@ function ResultView({
       ) : null}
       <View>
         {data.lines.map((line, i) => (
-          <LineRow key={`${i}-${line.text}`} line={line} />
+          <Animated.View key={`${i}-${line.text}`} entering={FadeInDown.delay(300 + Math.min(i, 10) * 70).duration(320)}>
+            <LineRow line={line} />
+          </Animated.View>
         ))}
       </View>
 
@@ -376,9 +391,7 @@ function ReviewView({
   return (
     <Screen banner={banner} footer={footer}>
       <View style={styles.block} accessibilityLiveRegion="polite">
-        <AppText variant="title">
-          {late ? 'Цените за този ден още не са публикувани.' : 'Бележката не се прочете докрай.'}
-        </AppText>
+        <CenkoSays text={late ? 'Цените за този ден още не са публикувани.' : 'Бележката не се прочете докрай.'} />
         <AppText variant="bodyLarge">
           {late
             ? `Магазините подават цените си пред КЗП на следващия ден. Провери бележката${data.date ? ` от ${formatDate(data.date)}` : ''} утре.`

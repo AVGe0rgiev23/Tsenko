@@ -1,5 +1,7 @@
+import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { usePalette } from '@/theme/ThemeProvider';
@@ -17,24 +19,39 @@ type Props = {
   accessibilityHint?: string;
 };
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 /** Big, easy-to-hit button (56 px high), as on the website. */
 export function Button({ title, onPress, variant = 'primary', disabled, loading, icon, accessibilityHint }: Props) {
   const p = usePalette();
   const primary = variant === 'primary';
   const fg = primary ? p.onAccent : p.accent;
+  const reduce = useReducedMotion();
+  const scale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
-    <Pressable
-      onPress={onPress}
+    <AnimatedPressable
+      onPressIn={() => {
+        if (!reduce) scale.set(withSpring(0.96, { damping: 15, stiffness: 400 }));
+      }}
+      onPressOut={() => {
+        scale.set(withSpring(1, { damping: 10, stiffness: 300 }));
+      }}
+      onPress={() => {
+        if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+        onPress?.();
+      }}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         primary ? { backgroundColor: p.accent } : { borderColor: p.accent, borderWidth: 1.5 },
-        { opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        { opacity: disabled ? 0.5 : 1 },
+        pressStyle,
       ]}>
       {loading ? (
         <ActivityIndicator color={fg} />
@@ -46,7 +63,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
           {icon}
         </View>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

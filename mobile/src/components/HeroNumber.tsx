@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { font } from '@/theme/fonts';
@@ -20,9 +20,55 @@ type Props = {
   accessibilityLabel?: string;
 };
 
+const NUMBER = /\d[\d ]*(?:,\d+)?/;
+
+/** The first number in an already formatted value, and how to print it again at any size. */
+function parseValue(value: string): { target: number; format: (n: number) => string } | null {
+  const m = NUMBER.exec(value);
+  if (!m) return null;
+  const [intPart, decPart = ''] = m[0].split(',');
+  const decimals = decPart.length;
+  const grouped = intPart.includes(' ');
+  const target = Number(intPart.replace(/ /g, '')) + (decimals ? Number(`0.${decPart}`) : 0);
+  const format = (n: number) => {
+    const [i, d] = n.toFixed(decimals).split('.');
+    const int = grouped ? i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : i;
+    return value.slice(0, m.index) + (d ? `${int},${d}` : int) + value.slice(m.index + m[0].length);
+  };
+  return { target, format };
+}
+
+/**
+ * Counts the first number in a formatted value up from zero, keeping its format
+ * ("376" → 0…376, "+0,42 €" → +0,00…+0,42 €). Like the website.
+ */
+function useCountUp(value: string, duration = 900): string {
+  const reduce = useReducedMotion();
+  const parsed = useMemo(() => parseValue(value), [value]);
+  const [frame, setFrame] = useState<{ value: string; t: number }>({ value: '', t: 1 });
+
+  useEffect(() => {
+    if (reduce || !parsed) return;
+    const start = Date.now();
+    let id = 0;
+    const tick = () => {
+      const t = Math.min(1, (Date.now() - start) / duration);
+      setFrame({ value, t });
+      if (t < 1) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [value, parsed, reduce, duration]);
+
+  if (reduce || !parsed) return value;
+  const t = frame.value === value ? frame.t : 0;
+  return parsed.format(parsed.target * (1 - Math.pow(1 - t, 3))); // ease-out
+}
+
 /** The one huge number per screen that answers the screen's question. */
 export function HeroNumber({ label, value, caption, tone = 'accent', accessibilityLabel }: Props) {
   const p = usePalette();
+  const shown = useCountUp(value);
   // adjustsFontSizeToFit only works on phones. On the web the number would be cut („+0,4…“)
   // on narrow screens, so there it shrinks from the measured width instead.
   const [width, setWidth] = useState(0);
@@ -48,7 +94,7 @@ export function HeroNumber({ label, value, caption, tone = 'accent', accessibili
           { color: p[tone] },
           size !== fontSize.hero && { fontSize: size, lineHeight: size * 1.05, letterSpacing: -size * 0.05 },
         ]}>
-        {value}
+        {shown}
       </Animated.Text>
       {caption ? <AppText variant="bodyLarge">{caption}</AppText> : null}
     </View>

@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Platform, Pressable, StyleSheet } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { MAX_QUANTITY } from '@/lib/basket';
@@ -17,8 +19,12 @@ type Props = {
  * "+ Добави" when the product is not in the basket, − 2 + when it is.
  * Every button is at least 44 × 44 px.
  */
-export function QuantityStepper({ quantity, onChange, productName }: Props) {
+export function QuantityStepper({ quantity, onChange: change, productName }: Props) {
   const p = usePalette();
+  const onChange = (q: number) => {
+    if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    change(q);
+  };
 
   if (quantity === 0) {
     return (
@@ -35,7 +41,8 @@ export function QuantityStepper({ quantity, onChange, productName }: Props) {
   }
 
   return (
-    <View
+    <Animated.View
+      entering={ZoomIn.springify().damping(14)}
       style={[styles.stepper, { backgroundColor: p.accent }]}
       accessibilityLabel={`${productName}: ${quantity} бр.`}>
       <Pressable
@@ -45,12 +52,14 @@ export function QuantityStepper({ quantity, onChange, productName }: Props) {
         style={({ pressed }) => [styles.step, { opacity: pressed ? 0.6 : 1 }]}>
         <AppText style={[styles.sign, { color: p.onAccent }]}>−</AppText>
       </Pressable>
-      <AppText
-        variant="strong"
-        style={[styles.qty, { color: p.onAccent }]}
-        accessibilityLiveRegion="polite">
-        {quantity}
-      </AppText>
+      <Animated.View key={quantity} entering={ZoomIn.duration(180)}>
+        <AppText
+          variant="strong"
+          style={[styles.qty, { color: p.onAccent }]}
+          accessibilityLiveRegion="polite">
+          {quantity}
+        </AppText>
+      </Animated.View>
       <Pressable
         onPress={() => onChange(quantity + 1)}
         disabled={quantity >= MAX_QUANTITY}
@@ -60,7 +69,7 @@ export function QuantityStepper({ quantity, onChange, productName }: Props) {
         style={({ pressed }) => [styles.step, { opacity: quantity >= MAX_QUANTITY ? 0.4 : pressed ? 0.6 : 1 }]}>
         <AppText style={[styles.sign, { color: p.onAccent }]}>+</AppText>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 

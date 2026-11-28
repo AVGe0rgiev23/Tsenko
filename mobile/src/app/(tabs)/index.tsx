@@ -4,6 +4,7 @@ import { FlatList, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { CenkoSays } from '@/components/Cenko';
 import { FilterChips } from '@/components/FilterChips';
 import { ErrorState, LoadingState } from '@/components/LoadingState';
 import { MockBanner } from '@/components/MockBanner';
@@ -50,8 +51,9 @@ export default function BasketScreen() {
   const onChange = useCallback((id: string, q: number, name: string) => setQuantity(id, q, name), [setQuantity]);
 
   const renderItem = useCallback(
-    ({ item }: { item: Product }) => (
+    ({ item, index }: { item: Product; index: number }) => (
       <ProductRow
+        index={index}
         id={item.id}
         name={item.name}
         storeCount={item.prices.length}
@@ -125,9 +127,17 @@ export default function BasketScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           filter === 'all' && !query ? (
-            <AppText variant="body" color="muted" style={styles.intro}>
-              Избери какво купуваш. Ценко ще сравни магазините в {city.name}.
-            </AppText>
+            <View style={styles.intro}>
+              <CenkoSays
+                mood={count > 0 ? 'happy' : 'neutral'}
+                nudge={count}
+                text={
+                  count === 0
+                    ? `Избери какво купуваш. Аз ще обиколя магазините в ${city.name}.`
+                    : `${productsText(count)} в кошницата. Натисни „Сравни“, щом си готов.`
+                }
+              />
+            </View>
           ) : undefined
         }
         ListEmptyComponent={
@@ -168,7 +178,7 @@ export default function BasketScreen() {
 const styles = StyleSheet.create({
   top: { paddingHorizontal: gutter, paddingTop: 16, paddingBottom: 8, gap: 12 },
   list: { paddingHorizontal: gutter, paddingBottom: 24 },
-  intro: { paddingTop: 4, paddingBottom: 4 },
+  intro: { paddingTop: 8, paddingBottom: 8 },
   empty: { paddingVertical: 32, gap: 8 },
   footer: { paddingTop: 20, gap: 8, alignItems: 'flex-start' },
   clear: { minHeight: 44, justifyContent: 'center' },
