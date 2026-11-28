@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { usePalette } from '@/theme/ThemeProvider';
@@ -35,16 +36,20 @@ const PATHS: Record<ReceiptLineStatus, string> = {
 
 export function StatusIcon({ status, size = 22 }: { status: ReceiptLineStatus; size?: number }) {
   const p = usePalette();
+  // Hidden from screen readers: the status text next to it says the same thing.
+  // aria-hidden works on iOS, Android and the web; on the Svg itself the web got unknown DOM attributes.
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
-      <Path
-        d={PATHS[status]}
-        fill="none"
-        stroke={p[STATUS_COLOR[status]]}
-        strokeWidth={status === 'not_found' ? 2 : 3}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <View aria-hidden>
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path
+          d={PATHS[status]}
+          fill="none"
+          stroke={p[STATUS_COLOR[status]]}
+          strokeWidth={status === 'not_found' ? 2 : 3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
   );
 }

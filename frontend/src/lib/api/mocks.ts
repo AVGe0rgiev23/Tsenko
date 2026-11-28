@@ -184,6 +184,7 @@ const RECEIPT: ReceiptResponse = {
     },
   ],
   summary: { checked: 3, mismatched: 1, total_difference: 0.4 },
+  needs_review: [],
 };
 
 const AUDIT: AuditResponse = {

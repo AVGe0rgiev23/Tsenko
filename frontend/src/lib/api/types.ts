@@ -124,6 +124,13 @@ export interface ReceiptResponse {
     mismatched: number; // lines with status "higher"
     total_difference: Eur; // sum of positive differences on counted lines
   };
+  /** Problems found while reading the receipt; when not empty, no line was compared. */
+  needs_review: ReceiptReview[];
+}
+
+export interface ReceiptReview {
+  line_no: number | null; // null = about the whole receipt
+  reason: string; // Bulgarian text from the backend
 }
 
 // GET /audit ----------------------------------------------------------------

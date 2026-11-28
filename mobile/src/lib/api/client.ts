@@ -9,10 +9,12 @@
 
 import { getDeviceId } from '@/lib/deviceId';
 
+import { Platform } from 'react-native';
+
+import { ApiError } from './errors';
 import { mockApi } from './mocks';
 import type {
   ApiErrorBody,
-  ApiErrorCode,
   AuditKind,
   AuditResponse,
   BasketRequest,
@@ -21,6 +23,9 @@ import type {
   ProductsResponse,
   ReceiptResponse,
 } from './types';
+
+export { ApiError };
+export type { ApiErrorKind } from './errors';
 
 // Static `process.env.EXPO_PUBLIC_…` references: Expo inlines them at build time.
 const BASE = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
@@ -31,29 +36,30 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const RECEIPT_TIMEOUT_MS = 60_000; // AI reading is slow (team doc §18.3)
 const HEALTH_TIMEOUT_MS = 5_000;
 
-/** Network problems the backend never sends, plus the backend's own codes. */
-export type ApiErrorKind = ApiErrorCode | 'offline' | 'timeout';
-
-/**
- * What every API call throws. `message` is Bulgarian and ready to show.
- * `status` is the HTTP status (null when the server wasn't reached);
- * `code` says what happened, e.g. 'rate_limited' or 'offline'.
- */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number | null,
-    readonly code: ApiErrorKind = 'server_error',
-  ) {
-    super(message);
-    this.name = 'ApiError';
+/** multipart/form-data with the receipt photo in the field `photo` (team doc §18.4). */
+async function receiptForm(photoUri: string): Promise<FormData> {
+  const form = new FormData();
+  if (Platform.OS === 'web') {
+    // In the browser the picker gives a blob: or data: URI; FormData needs the Blob itself.
+    const blob = await (await fetch(photoUri)).blob();
+    form.append('photo', blob, 'receipt.jpg');
+  } else {
+    // React Native's FormData takes {uri, name, type} for files.
+    form.append('photo', { uri: photoUri, name: 'receipt.jpg', type: 'image/jpeg' } as unknown as Blob);
   }
+  return form;
 }
 
 const OFFLINE = 'Сървърът не е достъпен. Провери интернета и опитай пак.';
 const TIMEOUT = 'Сървърът отговаря твърде бавно. Опитай пак.';
 
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+  const res = await send(path, init, timeoutMs);
+  return (await res.json()) as T;
+}
+
+/** fetch with a timeout; throws ApiError with the backend's Bulgarian message when not ok. */
+async function send(path: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
@@ -73,7 +79,7 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = DEFA
       body?.error ?? 'server_error',
     );
   }
-  return (await res.json()) as T;
+  return res;
 }
 
 const httpApi = {
@@ -98,12 +104,21 @@ const httpApi = {
       body: JSON.stringify(body),
     }),
 
-  /** multipart/form-data, one field named "photo" (team doc §18.4). Send a JPEG. */
-  postReceipt: (photoUri: string) => {
-    const form = new FormData();
-    // React Native's FormData takes {uri, name, type} for files.
-    form.append('photo', { uri: photoUri, name: 'receipt.jpg', type: 'image/jpeg' } as unknown as Blob);
-    return request<ReceiptResponse>('/receipt', { method: 'POST', body: form }, RECEIPT_TIMEOUT_MS);
+  postReceipt: async (photoUri: string) =>
+    request<ReceiptResponse>('/receipt', { method: 'POST', body: await receiptForm(photoUri) }, RECEIPT_TIMEOUT_MS),
+
+  /**
+   * POST /receipt?format=png: the same photo, answered with the evidence card as a PNG
+   * (photo, date, matched lines with their source). The backend reuses the cached
+   * result for the same photo, so this costs no second AI reading.
+   */
+  postReceiptEvidence: async (photoUri: string): Promise<ArrayBuffer> => {
+    const res = await send(
+      '/receipt?format=png',
+      { method: 'POST', body: await receiptForm(photoUri) },
+      RECEIPT_TIMEOUT_MS,
+    );
+    return res.arrayBuffer();
   },
 
   /** GET /audit, optionally filtered by kind and/or chain. */

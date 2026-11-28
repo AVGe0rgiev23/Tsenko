@@ -35,6 +35,15 @@
           "resizeMode": "contain",
           "backgroundColor": "#221F1D"
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Ценко снима касовата бележка, за да сравни цените с обявените пред КЗП. Снимката се изтрива след проверката.",
+          "photosPermission": "Ценко взима снимка на касова бележка от галерията, за да сравни цените с обявените пред КЗП.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
