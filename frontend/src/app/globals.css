@@ -26,6 +26,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Theme switch: the new theme is revealed by a circle clip (ThemeToggle.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

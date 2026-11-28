@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
 import { SOURCE } from "@/content/facts";
 import { brand } from "@/design/brand";
-import { colors, themeCss } from "@/design/tokens";
+import { colors, themeCss, themeInitScript } from "@/design/tokens";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -31,20 +32,23 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // lang="bg" also turns on the Bulgarian letterforms of Manrope (д, т, л…), on purpose.
-    <html lang="bg" className={manrope.variable}>
+    <html lang="bg" className={manrope.variable} suppressHydrationWarning>
       <head>
         {/* Theme colours from src/design/tokens.ts (static, trusted string). */}
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        {/* Applies a saved light/dark choice before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-dvh flex-col overflow-x-clip">
         <Providers>
           <header className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3 lg:px-8">
               <Logo />
-              <nav aria-label="Основна навигация" className="ml-auto flex items-center gap-6">
+              <nav aria-label="Основна навигация" className="ml-auto flex items-center gap-3 sm:gap-6">
                 <a href="#findings" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg sm:flex">
                   Какво открихме
                 </a>
+                <ThemeToggle />
                 <a
                   href="#app"
                   className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-4 text-[15px] font-extrabold text-on-accent"

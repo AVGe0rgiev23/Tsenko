@@ -179,14 +179,8 @@ function DotField({ progress, static: isStatic }: { progress: MotionValue<number
     const ro = new ResizeObserver(resize);
     ro.observe(box);
 
+    // Live style object: re-read every frame so the dots follow a theme switch at once.
     const css = getComputedStyle(document.documentElement);
-    let colors = { dot: "", hot: "" };
-    const readColors = () => {
-      colors = { dot: css.getPropertyValue("--c-muted").trim(), hot: css.getPropertyValue("--c-hot").trim() };
-    };
-    readColors();
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    mq.addEventListener("change", readColors);
 
     let raf = 0;
     const draw = (time: number) => {
@@ -195,6 +189,7 @@ function DotField({ progress, static: isStatic }: { progress: MotionValue<number
       const dim = clamp01((p - DIM_START) / (DIM_END - DIM_START));
       const visible = Math.floor(fill * DOTS);
       const r = Math.max(1, cell * 0.26);
+      const colors = { dot: css.getPropertyValue("--c-muted").trim(), hot: css.getPropertyValue("--c-hot").trim() };
 
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = colors.dot;
@@ -235,7 +230,6 @@ function DotField({ progress, static: isStatic }: { progress: MotionValue<number
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      mq.removeEventListener("change", readColors);
     };
   }, [progress, isStatic, inView, order, bad]);
 

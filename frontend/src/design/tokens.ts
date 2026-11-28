@@ -62,7 +62,17 @@ function block(palette: Record<string, string>) {
     .join("");
 }
 
-/** CSS variables for both themes. Injected once in the root layout. */
+/**
+ * CSS variables for both themes. Injected once in the root layout.
+ * Default: follow the device. A choice from the theme button sets
+ * <html data-theme="light|dark">, which wins over the device setting.
+ */
 export const themeCss =
   `:root{color-scheme:dark;${block(colors.dark)}}` +
-  `@media (prefers-color-scheme: light){:root{color-scheme:light;${block(colors.light)}}}`;
+  `@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){color-scheme:light;${block(colors.light)}}}` +
+  `:root[data-theme="light"]{color-scheme:light;${block(colors.light)}}`;
+
+export const THEME_STORAGE_KEY = "tsenko.theme";
+
+/** Runs before first paint, so a saved choice never flashes the other theme. */
+export const themeInitScript = `try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
