@@ -1,66 +1,79 @@
 import json
 import unittest
-from types import SimpleNamespace
 
-import anthropic
 import httpx
 
-from backend.app.services.ai_client import AIUnavailable, AnthropicAIClient, FakeAIClient, make_ai_client, parse_json_reply
-from backend.app.services.receipt_prompt import RECEIPT_SCHEMA
+from backend.app.services.ai_client import (
+    DEFAULT_GEMINI_MODEL,
+    AIUnavailable,
+    FakeAIClient,
+    GeminiAIClient,
+    make_ai_client,
+    parse_json_reply,
+)
 
 
-class FakeMessages:
-    def __init__(self, reply=None, error=None, stop_reason="end_turn"):
-        self.reply, self.error, self.stop_reason, self.kwargs = reply, error, stop_reason, None
-
-    def create(self, **kwargs):
-        self.kwargs = kwargs
-        if self.error:
-            raise self.error
-        return SimpleNamespace(stop_reason=self.stop_reason,
-                               content=[SimpleNamespace(type="text", text=self.reply)])
+def gemini_with(handler):
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    return GeminiAIClient(api_key="test-key", model="gemini-test", http=http)
 
 
-def client_with(messages):
-    c = AnthropicAIClient(api_key="test-key", model="claude-opus-5-5")
-    c._client = SimpleNamespace(beta=SimpleNamespace(messages=messages))
-    return c
+def reply(text, finish="STOP"):
+    return httpx.Response(200, json={"candidates": [{"finishReason": finish, "content": {"parts": [{"text": text}]}}]})
 
 
-class AnthropicClientTest(unittest.TestCase):
+class GeminiClientTest(unittest.TestCase):
     def test_receipt_request_shape(self):
-        msgs = FakeMessages(reply='{"lines": []}')
-        out = client_with(msgs).transcribe_receipt(b"\xff\xd8\xff", "image/jpeg")
+        seen = {}
+
+        def handler(request):
+            seen["url"] = str(request.url)
+            seen["key"] = request.headers.get("x-goog-api-key")
+            seen["body"] = json.loads(request.content)
+            return reply('{"lines": []}')
+
+        out = gemini_with(handler).transcribe_receipt(b"\xff\xd8\xff", "image/jpeg")
         self.assertEqual(json.loads(out), {"lines": []})
-        k = msgs.kwargs
-        self.assertEqual(k["model"], "claude-opus-5-5")
-        self.assertEqual(k["fallbacks"], "default")
-        self.assertIn("server-side-fallback-2026-07-01", k["betas"])
-        self.assertEqual(k["output_config"]["format"]["schema"], RECEIPT_SCHEMA)
-        image, text = k["messages"][0]["content"]
-        self.assertEqual(image["source"]["media_type"], "image/jpeg")
-        self.assertEqual(text["type"], "text")
-        self.assertNotIn("thinking", k)
+        self.assertTrue(seen["url"].endswith("/models/gemini-test:generateContent"))
+        self.assertEqual(seen["key"], "test-key")
+        self.assertNotIn("test-key", seen["url"])  # key never in the URL (logs)
+        image, text = seen["body"]["contents"][0]["parts"]
+        self.assertEqual(image["inline_data"]["mime_type"], "image/jpeg")
+        self.assertIn("JSON", text["text"])
+        self.assertEqual(seen["body"]["generationConfig"]["responseMimeType"], "application/json")
 
-    def test_network_errors_become_unavailable(self):
-        req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
-        msgs = FakeMessages(error=anthropic.APIConnectionError(request=req))
+    def test_quota_and_server_errors_become_unavailable(self):
+        for status in (429, 500, 403):
+            with self.subTest(status=status), self.assertRaises(AIUnavailable):
+                gemini_with(lambda r: httpx.Response(status, json={})).transcribe_receipt(b"x", "image/jpeg")
+
+    def test_network_error_becomes_unavailable(self):
+        def handler(request):
+            raise httpx.ConnectError("down", request=request)
+
         with self.assertRaises(AIUnavailable):
-            client_with(msgs).transcribe_receipt(b"x", "image/jpeg")
+            gemini_with(handler).transcribe_receipt(b"x", "image/jpeg")
 
-    def test_refusal_is_unreadable_not_crash(self):
-        msgs = FakeMessages(reply="", stop_reason="refusal")
+    def test_blocked_or_cut_reply_is_unreadable(self):
         with self.assertRaises(ValueError):
-            client_with(msgs).transcribe_receipt(b"x", "image/jpeg")
+            gemini_with(lambda r: reply("", finish="SAFETY")).transcribe_receipt(b"x", "image/jpeg")
+        with self.assertRaises(ValueError):
+            gemini_with(lambda r: httpx.Response(200, json={"candidates": []})).choose_match("q")
+
+    def test_missing_key_is_unavailable_without_a_request(self):
+        c = GeminiAIClient(api_key="", model="m", http=httpx.Client(transport=httpx.MockTransport(lambda r: 1 / 0)))
+        with self.assertRaises(AIUnavailable):
+            c.choose_match("q")
 
 
 class FactoryTest(unittest.TestCase):
     def test_no_provider_means_no_ai(self):
-        self.assertIsInstance(make_ai_client("", "", "", ""), FakeAIClient)
+        self.assertIsInstance(make_ai_client("", "", ""), FakeAIClient)
 
-    def test_anthropic_defaults(self):
-        c = make_ai_client("anthropic", "k", "", "")
-        self.assertEqual((c.model, c.effort), ("claude-opus-5-5", "medium"))
+    def test_gemini_default_model(self):
+        c = make_ai_client("gemini", "k", "")
+        self.assertIsInstance(c, GeminiAIClient)
+        self.assertEqual(c.model, DEFAULT_GEMINI_MODEL)
 
 
 class ParseReplyTest(unittest.TestCase):

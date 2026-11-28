@@ -26,7 +26,7 @@ The defaults allow `http://localhost:3000` and `http://127.0.0.1:3000`.
 - `POST /receipt`: form field `photo` (JPEG, PNG or WebP, up to 10 MB), optional
   `X-Device-Id` header. Returns the `ReceiptResponse` shape plus `needs_review`.
 - `GET /audit`: anomalies in the official data (`kind`, `chain`, `limit` filters).
-- Set `AI_PROVIDER=anthropic` and `AI_API_KEY` in the root `.env` to enable
+- Set `AI_PROVIDER=gemini` and `AI_API_KEY` (free key from Google AI Studio) in the root `.env` to enable
   receipt reading; without them `POST /receipt` answers `503 ai_unavailable`.
 - Try real photos (kept in the git-ignored `data/receipts/`):
   `python -m backend.scripts.try_receipt data/receipts/kaufland.jpg`

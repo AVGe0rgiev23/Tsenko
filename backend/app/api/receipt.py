@@ -30,7 +30,6 @@ class AISettings(BaseSettings):
 
     ai_provider: str = ""
     ai_model: str = ""
-    ai_effort: str = "medium"
     ai_api_key: str = ""
 
 
@@ -38,7 +37,7 @@ class AISettings(BaseSettings):
 def get_ai_client() -> AIClient:
     """The provider from .env (issue #11). Without one, POST /receipt answers 503."""
     s = AISettings()
-    return make_ai_client(s.ai_provider.strip().lower(), s.ai_api_key, s.ai_model, s.ai_effort)
+    return make_ai_client(s.ai_provider.strip().lower(), s.ai_api_key, s.ai_model)
 
 
 def get_comparer() -> Comparer:

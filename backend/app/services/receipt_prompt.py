@@ -1,8 +1,12 @@
-"""What we ask the vision model, and the JSON shape it must return.
+"""What we ask the vision model, including the JSON shape it must return.
 
 The model only copies what is printed. It must not calculate, correct or
 complete anything: receipt_reader.build_receipt() does all the numbers.
 """
+
+import json
+
+from .receipt_reader import RAW_SCHEMA_EXAMPLE
 
 RECEIPT_INSTRUCTIONS = """Това е снимка на касова бележка от магазин в България.
 Препиши я точно, без да изчисляваш, поправяш или допълваш нищо.
@@ -26,44 +30,7 @@ RECEIPT_INSTRUCTIONS = """Това е снимка на касова бележ�
   Никога не предполагай число, което не се вижда ясно; опиши го тук.
 - Ако на снимката няма касова бележка, върни празен списък lines и опиши това в unreadable."""
 
-_STR_OR_NULL = {"anyOf": [{"type": "string"}, {"type": "null"}]}
-
-RECEIPT_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "store_name": _STR_OR_NULL,
-        "store_address": _STR_OR_NULL,
-        "date": _STR_OR_NULL,
-        "lines": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "text": {"type": "string"},
-                    "qty": {"type": "string"},
-                    "unit": {"type": "string", "enum": ["pcs", "kg"]},
-                    "unit_price": {"type": "string"},
-                    "line_total": {"type": "string"},
-                    "is_discount": {"type": "boolean"},
-                },
-                "required": ["text", "qty", "unit", "unit_price", "line_total", "is_discount"],
-                "additionalProperties": False,
-            },
-        },
-        "total": _STR_OR_NULL,
-        "unreadable": {"type": "array", "items": {"type": "string"}},
-    },
-    "required": ["store_name", "store_address", "date", "lines", "total", "unreadable"],
-    "additionalProperties": False,
-}
-
-MATCH_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "product_code": _STR_OR_NULL,
-        "reason": {"type": "string"},
-        "confidence": {"type": "string", "enum": ["high", "low", "none"]},
-    },
-    "required": ["product_code", "reason", "confidence"],
-    "additionalProperties": False,
-}
+RECEIPT_INSTRUCTIONS += (
+    "\n\nВърни само един JSON обект точно в този вид (стойностите са пример):\n"
+    + json.dumps(RAW_SCHEMA_EXAMPLE, ensure_ascii=False, indent=2)
+)
