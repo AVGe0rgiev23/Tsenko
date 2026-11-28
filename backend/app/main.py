@@ -4,6 +4,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .api import audit, receipt
+from .api.errors import install_error_handlers
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -24,8 +27,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Device-Id"],
 )
+install_error_handlers(app)
+app.include_router(receipt.router)
+app.include_router(audit.router)
 
 
 @app.get("/health")
