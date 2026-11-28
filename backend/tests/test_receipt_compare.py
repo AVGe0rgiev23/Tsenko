@@ -62,6 +62,18 @@ class ReceiptCompareTests(unittest.TestCase):
         self.assertEqual(result["lines"][0]["status"], "not_found")
         self.lookup.assert_not_called()
 
+    def test_store_found_by_neighbourhood_when_the_receipt_has_no_street(self):
+        lidl = "244 - Бургас/ж.к. Братя Миладинови"
+        self.enterContext(patch("backend.app.repositories.prices.find_stores", return_value=[
+            {"chain": "Lidl", "name": "230 - Бургас/ж.к. Изгрев бл.207"},
+            {"chain": "Lidl", "name": lidl},
+            {"chain": "Lidl", "name": "123 - Бургас/ул. Транспортна 21"},
+        ]))
+        r = receipt([("РОШЕН ШОКОЛАД 80Г", 1, 149, 149, 0)],
+                    address='Лидл Бургас 0244, Бургас,жк."Братя Миладинови"бл.118,вх.1')
+        compare_receipt(r.model_copy(update={"chain": "Lidl"}))
+        self.lookup.assert_called_once_with("Lidl", lidl, DAY)
+
     def test_ambiguous_items_are_never_chosen_even_with_ai_available(self):
         self.lookup.return_value = [ROSHEN, {**ROSHEN, "product_code": "variant",
                                            "name": "Рошен шоколад черен 80г"}]
