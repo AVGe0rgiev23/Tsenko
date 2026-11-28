@@ -14,20 +14,31 @@ export function MascotGuide() {
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot]"));
-    if (els.length === 0) return;
-    const visible = new Map<HTMLElement, boolean>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) visible.set(e.target as HTMLElement, e.isIntersecting);
-        // The last (deepest) section crossing the middle band wins.
-        const active = els.filter((el) => visible.get(el)).pop();
-        setLine(active?.dataset.mascot ?? null);
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // The line belongs to the last section whose top has passed 65% of the screen.
+    // No gaps between sections (he never vanishes mid-page); hidden only at the very
+    // top, where the big Ценко of the hero is on screen.
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const els = document.querySelectorAll<HTMLElement>("[data-mascot]");
+      const mark = window.innerHeight * 0.65;
+      let active: HTMLElement | null = null;
+      els.forEach((el) => {
+        if (el.getBoundingClientRect().top < mark) active = el;
+      });
+      setLine((active as HTMLElement | null)?.dataset.mascot ?? null);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
@@ -48,23 +59,23 @@ export function MascotGuide() {
       </AnimatePresence>
       <AnimatePresence>
         {line ? (
+          // Motion only for popping in/out; the idle bob is a CSS animation
+          // (globals.css), so section changes never restart or jolt it.
           <motion.div
             initial={{ y: 140, rotate: -12 }}
-            animate={reduce ? { y: 0, rotate: 0 } : { y: [0, -5, 0], rotate: [0, -3, 0] }}
-            exit={{ y: 140 }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" }, rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" } }
-            }
+            animate={{ y: 0, rotate: 0 }}
+            exit={{ y: 140, rotate: 8 }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 170, damping: 20 }}
           >
-            <Image
-              src={brand.mascotFaceSrc}
-              alt=""
-              width={240}
-              height={240}
-              className="h-24 w-24 rounded-full border-2 border-line bg-surface object-cover shadow-lg"
-            />
+            <div className="mascot-float-sm">
+              <Image
+                src={brand.mascotFaceSrc}
+                alt=""
+                width={240}
+                height={240}
+                className="h-24 w-24 rounded-full border-2 border-line bg-surface object-cover shadow-lg"
+              />
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

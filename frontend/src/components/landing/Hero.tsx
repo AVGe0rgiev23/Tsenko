@@ -54,9 +54,8 @@ export function Hero() {
             transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.95 }}
           >
             <p className="text-lg leading-relaxed lg:text-xl">
-              <b className="text-accent">{brand.mascotName} ги проверява.</b> Запознай се: {brand.mascotName} е миеща
-              мечка, която рови в държавните данни вместо в кофите. Сравнява цените, които веригите сами обявяват,
-              между магазините и с това, което реално си платил на касата.
+              <b className="text-accent">{brand.mascotName} ги проверява.</b> Миеща мечка, която рови в държавните данни
+              вместо в кофите и ти казва колко надплащаш.
             </p>
             <div className="flex flex-wrap gap-3">
               <a
@@ -66,10 +65,10 @@ export function Hero() {
                 Изтегли приложението <ArrowIcon />
               </a>
               <a
-                href="#findings"
+                href="#how"
                 className="inline-flex min-h-14 items-center gap-2 rounded-xl border-[1.5px] border-line px-6 text-[17px] font-extrabold text-fg transition-colors hover:border-accent"
               >
-                Какво изрови {brand.mascotName}
+                Как работи
               </a>
             </div>
           </motion.div>

@@ -47,8 +47,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3 lg:px-8">
               <Logo />
               <nav aria-label="Основна навигация" className="ml-auto flex items-center gap-3 sm:gap-6">
-                <a href="#findings" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg sm:flex">
+                <a href="#findings" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg md:flex">
                   Какво изрови Ценко
+                </a>
+                <a href="#how" className="hidden min-h-11 items-center text-[15px] font-semibold text-muted hover:text-fg sm:flex">
+                  Приложението
                 </a>
                 <ThemeToggle />
                 <a
