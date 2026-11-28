@@ -31,3 +31,17 @@ The defaults allow `http://localhost:3000` and `http://127.0.0.1:3000`.
 - Try real photos (kept in the git-ignored `data/receipts/`):
   `python -m backend.scripts.try_receipt data/receipts/kaufland.jpg`
 - Tests: `python -m pip install -r backend/requirements-dev.txt && python -m pytest backend`
+
+## Live demo fallback (issue #31)
+
+If the deployed backend or the venue network fails, run everything from a laptop:
+
+```sh
+python -m backend.scripts.serve_demo
+```
+
+It checks `data/prices.duckdb` and the AI settings, prints the
+`EXPO_PUBLIC_API_URL` to put in `mobile/.env`, and serves the API on the
+laptop's network. Put the phone on the same Wi-Fi or on the laptop's hotspot.
+Prices, baskets and the audit work offline; only receipt reading needs the
+AI service online.
