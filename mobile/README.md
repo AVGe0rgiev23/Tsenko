@@ -46,6 +46,30 @@ await api.getAudit({ kind: 'zero_price' });   // филтрите са по же
 - Градът се избира от бутона горе вдясно и от екрана при първо отваряне (`src/app/city.tsx`);
   пази се на телефона, по подразбиране Бургас. Списъкът е от `GET /cities`.
 
+## Пускане за всички (Г5)
+
+Трябва адресът на качения бекенд (#30), напр. `https://tsenko-api.example`. Без него и APK-то,
+и уеб версията тръгват с тестовите данни.
+
+**Уеб версия (Vercel, отваря се на всеки телефон, вкл. iPhone):**
+1. Във Vercel: *Add New → Project* → това repo → **Root Directory: `mobile`**. Останалото идва от
+   `mobile/vercel.json` (`expo export -p web` → `dist`).
+2. *Settings → Environment Variables*: `EXPO_PUBLIC_API_URL` = адресът на бекенда. После *Redeploy*.
+3. Бекендът трябва да позволява адреса на уеб версията в `CORS_ORIGINS` (кажи на бекенда).
+
+**APK за Android (EAS):**
+```bash
+cd mobile
+npx eas-cli login                       # Expo акаунтът (georgi2323)
+npx eas-cli init                        # веднъж: свързва проекта с expo.dev
+npx eas-cli env:set --name EXPO_PUBLIC_API_URL --value https://… --environment preview --visibility plaintext
+npx eas-cli build -p android --profile preview
+```
+Накрая EAS дава линк към APK-то: отваря се на Android телефон и се инсталира. Безплатната опашка
+може да чака 15–30 минути — пусни го рано. Профилите са в `eas.json` (`preview` = APK).
+
+**Сайтът:** линковете в `frontend/src/components/landing/AppCta.tsx` (`APP_WEB_URL`, `APP_APK_URL`).
+
 ## Проверки преди PR
 
 ```bash
