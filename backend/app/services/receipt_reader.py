@@ -1,0 +1,156 @@
+"""Turn the AI's transcription of a receipt into a Receipt (contract 1).
+
+The AI only copies text from the photo (prices exactly as printed). Everything
+numeric is done here, in code. Anything that cannot be parsed is reported in
+needs_review instead of being guessed.
+"""
+
+import re
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+from .receipt_models import Receipt, ReceiptLine, ReviewItem, parse_price_cents
+
+# What the model must return. Kept here so the prompt and the parser agree.
+RAW_SCHEMA_EXAMPLE = {
+    "store_name": "КАУФЛАНД БЪЛГАРИЯ ЕООД ЕНД КО КД",
+    "store_address": "гр. Бургас, ул. ...",
+    "date": "28.11.2026",
+    "lines": [
+        {"text": "КР.МАСЛО ПРЕЗ.125Г", "qty": "1", "unit": "pcs",
+         "unit_price": "2,99", "line_total": "2,99", "is_discount": False},
+        {"text": "ОТСТЪПКА", "qty": "1", "unit": "pcs",
+         "unit_price": "-0,40", "line_total": "-0,40", "is_discount": True},
+    ],
+    "total": "2,59",
+    "unreadable": ["line 4 price is smudged"],
+}
+
+# Receipt header text -> chain name as it appears in the official file names.
+_CHAINS = (
+    (("KAUFLAND", "КАУФЛАНД"), "Кауфланд"),
+    (("BILLA", "БИЛЛА"), "Билла"),
+    (("LIDL", "ЛИДЛ"), "Лидл"),
+    (("T MARKET", "Т МАРКЕТ", "МАКСИМА"), "T Market"),
+    (("FANTASTICO", "ФАНТАСТИКО"), "ФАНТАСТИКО"),
+    (("МИНИМАРТ", "MINIMART"), "МИНИМАРТ"),
+    (("CBA", "ЦБА", "БУРЛЕКС"), "Бурлекс"),
+    (("METRO", "МЕТРО"), "Метро"),
+)
+
+_DATE_PATTERNS = (
+    (re.compile(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})"), "dmy"),
+    (re.compile(r"(\d{4})-(\d{2})-(\d{2})"), "ymd"),
+    (re.compile(r"(\d{1,2})[./-](\d{1,2})[./-](\d{2})(?!\d)"), "dmy2"),
+)
+
+_CITY = re.compile(r"(?:гр\.|град|с\.)\s*([А-ЯA-Z][\w-]+)", re.IGNORECASE)
+
+
+def detect_chain(store_name: str | None) -> str | None:
+    if not store_name:
+        return None
+    upper = store_name.upper()
+    for keys, chain in _CHAINS:
+        if any(key in upper for key in keys):
+            return chain
+    return None
+
+
+def parse_receipt_date(text: str | None) -> date | None:
+    if not text:
+        return None
+    for pattern, kind in _DATE_PATTERNS:
+        m = pattern.search(text)
+        if not m:
+            continue
+        a, b, c = (int(x) for x in m.groups())
+        try:
+            if kind == "ymd":
+                return date(a, b, c)
+            year = c if kind == "dmy" else 2000 + c
+            return date(year, b, a)
+        except ValueError:
+            return None
+    return None
+
+
+def parse_city(address: str | None) -> str | None:
+    if not address:
+        return None
+    m = _CITY.search(address)
+    return m.group(1).capitalize() if m else None
+
+
+def _parse_qty(text: Any) -> Decimal:
+    value = Decimal(str(text).strip().replace(",", "."))
+    if value <= 0:
+        raise InvalidOperation
+    return value
+
+
+def build_receipt(raw: dict[str, Any]) -> Receipt:
+    """Build a Receipt from the model's raw JSON. Never raises on bad content."""
+    review: list[ReviewItem] = []
+    lines: list[ReceiptLine] = []
+
+    store_name = raw.get("store_name") or None
+    chain = detect_chain(store_name)
+    if chain is None:
+        review.append(ReviewItem(reason="the store chain was not recognised"))
+
+    receipt_date = parse_receipt_date(raw.get("date"))
+    if receipt_date is None:
+        review.append(ReviewItem(reason="the receipt date could not be read"))
+
+    total_cents = None
+    try:
+        total_cents = parse_price_cents(str(raw.get("total") or ""))
+    except ValueError:
+        review.append(ReviewItem(reason="the receipt total could not be read"))
+
+    # line_no is the position on the printed receipt, so the user can find it.
+    for line_no, item in enumerate(raw.get("lines") or [], start=1):
+        try:
+            line_total = parse_price_cents(str(item.get("line_total", "")))
+            is_discount = bool(item.get("is_discount")) or line_total < 0
+            if is_discount:
+                if not lines:
+                    raise ValueError("discount before any product")
+                prev = lines[-1]
+                lines[-1] = prev.model_copy(
+                    update={"discount_cents": prev.discount_cents + abs(line_total)}
+                )
+                continue
+            lines.append(
+                ReceiptLine(
+                    line_no=line_no,
+                    name_raw=str(item.get("text", "")).strip() or "?",
+                    qty=_parse_qty(item.get("qty", "1")),
+                    unit="kg" if item.get("unit") == "kg" else "pcs",
+                    unit_price_cents=parse_price_cents(str(item.get("unit_price", ""))),
+                    line_total_cents=line_total,
+                )
+            )
+        except (ValueError, InvalidOperation, TypeError, AttributeError):
+            text = item.get("text") if isinstance(item, dict) else None
+            review.append(
+                ReviewItem(line_no=line_no, reason=f"line could not be read: {text or '?'}")
+            )
+
+    for note in raw.get("unreadable") or []:
+        review.append(ReviewItem(reason=f"unreadable: {note}"))
+
+    if not lines:
+        review.append(ReviewItem(reason="no product lines were found"))
+
+    return Receipt(
+        chain=chain,
+        store_raw=" ".join(p for p in (store_name, raw.get("store_address")) if p) or None,
+        city_raw=parse_city(raw.get("store_address")),
+        date=receipt_date,
+        lines=tuple(lines),
+        total_cents=total_cents,
+        needs_review=tuple(review),
+    )
