@@ -227,7 +227,7 @@ function ReceiptScreen() {
         ))}
       </ul>
       <div className="mt-auto rounded-xl border border-accent py-3 text-center text-[12px] font-extrabold text-accent">
-        Изтегли доказателство
+        Сподели доказателство
       </div>
     </>
   );
