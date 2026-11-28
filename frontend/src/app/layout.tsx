@@ -19,7 +19,7 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: `${brand.name} — ${brand.slogan}`,
   description:
-    "Държавата събира 1,1 милиона цени всеки ден. Никой не ги проверява. Ценко ги проверява — с приложение за телефона.",
+    "В архива на КЗП за 26 ноември 2026 г. има близо 1,1 милиона ценови записа. Ценко показва какво има в тях.",
 };
 
 export const viewport: Viewport = {

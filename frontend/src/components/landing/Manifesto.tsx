@@ -7,7 +7,7 @@ import { useRef } from "react";
 import { FadeUp } from "@/components/motion/Motion";
 import { brand } from "@/design/brand";
 
-const TEXT = "Не казваме, че някой мами. Казваме, че никой не проверява. Сега всеки може.";
+const TEXT = "Ценко показва разликите в цените и посочва източника. Всеки може да провери.";
 
 export function Manifesto() {
   const ref = useRef<HTMLParagraphElement>(null);

@@ -159,7 +159,7 @@ function BasketScreen() {
       <ScreenHeader left="Ценко" right="Бургас" />
       <p className="text-[10px] font-semibold text-muted">Твоята кошница · 1 продукт</p>
       <p className="text-[46px] font-extrabold leading-none tracking-[-0.05em] text-accent">{eur(butter.diff)} €</p>
-      <p className="text-[11px] leading-snug">надплащаш, ако купиш {butter.product.toLowerCase()} от най-скъпия магазин.</p>
+      <p className="text-[11px] leading-snug">разлика за {butter.product.toLowerCase()} между тези два магазина.</p>
       <div className="relative mt-2 h-14">
         <div className="absolute left-[12%] right-[12%] top-1 h-3 rounded-t border-2 border-b-0 border-accent" />
         <div className="absolute inset-x-0 top-[22px] h-0.5 bg-line" />
