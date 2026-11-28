@@ -1,0 +1,49 @@
+import unittest
+
+from backend.app.services.match_shortlist import normalise, score, shortlist
+from backend.app.services.receipt_models import MatchCandidate
+
+# Real product names from Кауфланд Бургас-Славейков, kolkostruva.bg archive of 27.11.2026.
+REAL = [
+    ("00031674", "Саяна Краве масло 82% масл 125г", 199),
+    ("x1", "NN DeutscheMarkenbutter Кр масло 82%125г", 195),
+    ("x2", "Бор Чвор Краве масло 125 г", 250),
+    ("x3", "KLC Масло 82% 250гр.", 149),
+    ("x4", "Маджаров Кисело Мляко 2%  400 гр ЗНП", 89),
+    ("x5", "Маджаров Кисело Мляко 3,6%  400 гр ЗНП", 102),
+    ("20872418", "Киселово Краве сирене 700 г", 766),
+    ("x6", "Meandra Шардоне&Вионие 0,75л", 884),
+]
+CANDS = [MatchCandidate(product_code=c, name=n, category=None, price_cents=p) for c, n, p in REAL]
+
+
+class NormaliseTest(unittest.TestCase):
+    def test_sizes(self):
+        self.assertEqual(normalise("Саяна Краве масло 82% масл 125г").size, ("Г", 125))
+        self.assertEqual(normalise("Meandra Шардоне 0,75л").size, ("МЛ", 750))
+        self.assertEqual(normalise("Маджаров Кисело Мляко 2%  400 гр ЗНП").size, ("Г", 400))
+        self.assertEqual(normalise("Сирене кофа 8 кг.").size, ("Г", 8000))
+
+    def test_latin_brand_matches_cyrillic(self):
+        self.assertGreater(score("PRESIDENT МАСЛО 125Г", "Президент краве масло 125г"), 1.0)
+
+
+class ShortlistTest(unittest.TestCase):
+    def test_abbreviated_receipt_line_finds_the_right_product_first(self):
+        self.assertEqual(shortlist("САЯНА КР.МАСЛО 82% 125Г", CANDS)[0].product_code, "00031674")
+        self.assertEqual(shortlist("КИСЕЛОВО КР.СИРЕНЕ 700Г", CANDS)[0].product_code, "20872418")
+
+    def test_fat_percentage_separates_lookalikes(self):
+        first = shortlist("КИСЕЛ.МЛЯКО МАДЖАРОВ 3,6% 400Г", CANDS)[0]
+        self.assertEqual(first.product_code, "x5")
+
+    def test_different_size_ranks_lower(self):
+        codes = [c.product_code for c in shortlist("KLC МАСЛО 82% 125Г", CANDS)]
+        self.assertLess(codes.index("00031674"), codes.index("x3"))
+
+    def test_unrelated_line_gives_nothing(self):
+        self.assertEqual(shortlist("ТОРБИЧКА", CANDS), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

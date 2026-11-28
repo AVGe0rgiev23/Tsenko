@@ -43,4 +43,4 @@ Work in progress. Setup instructions will follow.
 
 ## Лиценз / Licence
 
-Отворен код — лицензът ще бъде добавен. / Open source — licence file to be added.
+Отворен код под лиценз [MIT](LICENSE). / Open source under the [MIT licence](LICENSE).
