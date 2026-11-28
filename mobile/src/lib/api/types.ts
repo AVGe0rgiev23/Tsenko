@@ -135,6 +135,17 @@ export interface ReceiptResponse {
     mismatched: number; // lines with status "higher"
     total_difference: Eur; // sum of positive differences on counted lines
   };
+  /**
+   * Problems found while reading the receipt (Bulgarian text from the backend),
+   * e.g. an unreadable price, or prices for that day not published yet. When it
+   * is not empty, the lines were not compared: the app shows the reasons instead.
+   */
+  needs_review: ReceiptReview[];
+}
+
+export interface ReceiptReview {
+  line_no: number | null; // null = about the whole receipt
+  reason: string;
 }
 
 // GET /audit ----------------------------------------------------------------

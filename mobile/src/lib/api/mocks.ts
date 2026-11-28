@@ -5,6 +5,7 @@
 // feels real. THE PRICES ARE MADE UP: every screen using this shows <MockBanner />.
 // The basket maths below only imitates the backend so the screens have data.
 
+import { ApiError } from './errors';
 import type {
   AuditResponse,
   BasketRequest,
@@ -178,7 +179,50 @@ const RECEIPT: ReceiptResponse = {
     { text: 'ТОРБИЧКА', quantity: 1, paid_unit_price: 0.15, reported_price: null, difference: null, status: 'not_found', match_level: null, source: null },
   ],
   summary: { checked: 3, mismatched: 1, total_difference: 0.4 },
+  needs_review: [],
 };
+
+// EXPO_PUBLIC_MOCK_RECEIPT tries the other outcomes of the receipt screen without a backend:
+//   review = the backend could not read part of the receipt
+//   late   = prices for the receipt's day are not published yet (they come out on D+1)
+//   error  = an error response (e.g. no internet)
+const RECEIPT_REVIEW: ReceiptResponse = {
+  ...RECEIPT,
+  summary: { checked: 0, mismatched: 0, total_difference: 0 },
+  needs_review: [
+    { line_no: 2, reason: 'цената на реда не се чете' },
+    { line_no: null, reason: 'сборът на редовете не съвпада с общата сума' },
+  ],
+};
+
+const RECEIPT_LATE: ReceiptResponse = {
+  ...RECEIPT,
+  summary: { checked: 0, mismatched: 0, total_difference: 0 },
+  needs_review: [
+    {
+      line_no: null,
+      reason: 'официалните цени за тази дата още не са публикувани (публикуват се на следващия ден)',
+    },
+  ],
+};
+
+function mockReceipt(): Promise<ReceiptResponse> {
+  switch (process.env.EXPO_PUBLIC_MOCK_RECEIPT) {
+    case 'review':
+      return delay(RECEIPT_REVIEW);
+    case 'late':
+      return delay(RECEIPT_LATE);
+    case 'error':
+      return new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new ApiError('Сървърът не е достъпен. Провери интернета и опитай пак.', null)),
+          DELAY_MS,
+        ),
+      );
+    default:
+      return delay(RECEIPT);
+  }
+}
 
 // The first three rows are real (27.11.2026 archive, copied from the backend's
 // SAMPLE_ANOMALIES); the rest are made up so every section has something to show.
@@ -260,6 +304,11 @@ export const mockApi = {
   getProducts: (city: string) =>
     delay<ProductsResponse>({ city: CITIES.find((c) => c.code === city) ?? CITIES[0], date: DATE, products: PRODUCTS }),
   postBasket: (body: BasketRequest) => delay(basket(body)),
-  postReceipt: (_photoUri: string) => delay(RECEIPT),
+  postReceipt: (_photoUri: string) => mockReceipt(),
+  // The evidence card is drawn by the backend; there is nothing to share without it.
+  postReceiptEvidence: (_photoUri: string): Promise<ArrayBuffer> =>
+    Promise.reject(
+      new ApiError('Доказателството се прави от сървъра. С тестовите данни няма какво да се сподели.', null),
+    ),
   getAudit: () => delay(AUDIT),
 };
