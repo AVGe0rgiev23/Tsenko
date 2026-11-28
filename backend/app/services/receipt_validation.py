@@ -26,31 +26,31 @@ def validate_receipt(
             problems.append(
                 ReviewItem(
                     line_no=line.line_no,
-                    reason="quantity × unit price does not equal the line total",
+                    reason="количество × единична цена не е равно на сумата на реда",
                 )
             )
         if line.discount_cents > line.line_total_cents:
             problems.append(
-                ReviewItem(line_no=line.line_no, reason="discount is larger than the line total")
+                ReviewItem(line_no=line.line_no, reason="отстъпката е по-голяма от сумата на реда")
             )
         if line.unit == "kg" and line.qty > 50:
-            problems.append(ReviewItem(line_no=line.line_no, reason="implausible weight"))
+            problems.append(ReviewItem(line_no=line.line_no, reason="невъзможно тегло"))
 
     if receipt.total_cents is not None and receipt.lines:
         paid = sum(line.paid_cents for line in receipt.lines)
         if abs(paid - receipt.total_cents) > LINE_TOLERANCE_CENTS * len(receipt.lines):
             problems.append(
-                ReviewItem(reason="the lines do not add up to the receipt total")
+                ReviewItem(reason="сборът на редовете не съвпада с общата сума")
             )
 
     if receipt.date is not None and data_range is not None:
         first, last = data_range
         if receipt.date > last:
             problems.append(
-                ReviewItem(reason="the official prices for this date are not published yet")
+                ReviewItem(reason="официалните цени за тази дата още не са публикувани (публикуват се на следващия ден)")
             )
         elif receipt.date < first:
-            problems.append(ReviewItem(reason="there is no official data for this date"))
+            problems.append(ReviewItem(reason="няма официални данни за тази дата"))
 
     if not problems:
         return receipt

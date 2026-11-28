@@ -98,17 +98,17 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
     store_name = raw.get("store_name") or None
     chain = detect_chain(store_name)
     if chain is None:
-        review.append(ReviewItem(reason="the store chain was not recognised"))
+        review.append(ReviewItem(reason="веригата на магазина не е разпозната"))
 
     receipt_date = parse_receipt_date(raw.get("date"))
     if receipt_date is None:
-        review.append(ReviewItem(reason="the receipt date could not be read"))
+        review.append(ReviewItem(reason="датата на бележката не се чете"))
 
     total_cents = None
     try:
         total_cents = parse_price_cents(str(raw.get("total") or ""))
     except ValueError:
-        review.append(ReviewItem(reason="the receipt total could not be read"))
+        review.append(ReviewItem(reason="общата сума не се чете"))
 
     # line_no is the position on the printed receipt, so the user can find it.
     for line_no, item in enumerate(raw.get("lines") or [], start=1):
@@ -136,14 +136,14 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
         except (ValueError, InvalidOperation, TypeError, AttributeError):
             text = item.get("text") if isinstance(item, dict) else None
             review.append(
-                ReviewItem(line_no=line_no, reason=f"line could not be read: {text or '?'}")
+                ReviewItem(line_no=line_no, reason=f"редът не се чете: {text or '?'}")
             )
 
     for note in raw.get("unreadable") or []:
-        review.append(ReviewItem(reason=f"unreadable: {note}"))
+        review.append(ReviewItem(reason=f"не се чете: {note}"))
 
     if not lines:
-        review.append(ReviewItem(reason="no product lines were found"))
+        review.append(ReviewItem(reason="не са намерени продукти"))
 
     return Receipt(
         chain=chain,

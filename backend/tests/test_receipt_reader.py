@@ -39,7 +39,7 @@ class BuildReceiptTest(unittest.TestCase):
     def test_missing_store_date_total_are_reported(self):
         receipt = build_receipt({"lines": []})
         reasons = " | ".join(r.reason for r in receipt.needs_review)
-        for word in ("chain", "date", "total", "no product lines"):
+        for word in ("веригата", "датата", "общата сума", "не са намерени"):
             self.assertIn(word, reasons)
 
     def test_weighed_goods(self):
@@ -66,7 +66,7 @@ class HelpersTest(unittest.TestCase):
 class ValidationTest(unittest.TestCase):
     def test_sum_mismatch_is_flagged(self):
         receipt = validate_receipt(build_receipt(raw(total="9,99")))
-        self.assertIn("add up", receipt.needs_review[-1].reason)
+        self.assertIn("сборът", receipt.needs_review[-1].reason)
 
     def test_qty_times_price_mismatch_is_flagged(self):
         lines = [{"text": "ВОДА", "qty": "2", "unit": "pcs", "unit_price": "0,89", "line_total": "0,89"}]
@@ -76,7 +76,7 @@ class ValidationTest(unittest.TestCase):
     def test_date_outside_loaded_data(self):
         receipt = build_receipt(raw())
         later = validate_receipt(receipt, (date(2025, 11, 1), date(2026, 11, 27)))
-        self.assertIn("not published yet", later.needs_review[-1].reason)
+        self.assertIn("още не са публикувани", later.needs_review[-1].reason)
         inside = validate_receipt(receipt, (date(2025, 11, 1), date(2026, 11, 28)))
         self.assertTrue(inside.is_valid)
 
