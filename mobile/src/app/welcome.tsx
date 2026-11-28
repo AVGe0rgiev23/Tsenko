@@ -1,13 +1,14 @@
-import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Mascot } from '@/components/Mascot';
+import { useCity } from '@/lib/city';
 import { useOnboarding } from '@/lib/onboarding';
 import { usePalette } from '@/theme/ThemeProvider';
-import { gutter } from '@/theme/tokens';
+import { gutter, minTarget, radius } from '@/theme/tokens';
 
 const POINTS = [
   { n: '1', title: 'Моята кошница', text: 'колко струват твоите продукти във всеки магазин в града.' },
@@ -17,12 +18,13 @@ const POINTS = [
 
 /**
  * First open (Л4): Ценко and one sentence. Shown only the first time.
- * Г3 adds the city choice here (default Бургас, saved on the phone).
+ * The city can be changed here (Г3): Бургас by default, saved on the phone.
  */
 export default function WelcomeScreen() {
   const router = useRouter();
   const p = usePalette();
   const { finish } = useOnboarding();
+  const city = useCity();
 
   const start = () => {
     finish();
@@ -48,6 +50,18 @@ export default function WelcomeScreen() {
             </View>
           ))}
         </View>
+        <Link href="/city" asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Град: ${city.name}. Смени града`}
+            style={({ pressed }) => [styles.city, { backgroundColor: p.surface, opacity: pressed ? 0.6 : 1 }]}>
+            <AppText variant="label">Твоят град</AppText>
+            <AppText variant="strong">{city.name}</AppText>
+            <AppText variant="label" color="accent">
+              Смени ▾
+            </AppText>
+          </Pressable>
+        </Link>
         <AppText variant="label" style={styles.center}>
           Данните са от КЗП (kolkostruva.bg). Показваме несъответствия, не обвинения.
         </AppText>
@@ -68,4 +82,13 @@ const styles = StyleSheet.create({
   num: { width: 20 },
   flex: { flex: 1 },
   footer: { paddingHorizontal: gutter, paddingBottom: 12, paddingTop: 8 },
+  city: {
+    minHeight: minTarget + 12,
+    borderRadius: radius.md,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
 });
