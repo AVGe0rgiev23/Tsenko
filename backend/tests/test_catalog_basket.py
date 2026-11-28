@@ -8,7 +8,7 @@ import duckdb
 
 from backend.app.api.basket import BasketRequest, basket, products
 from backend.app.repositories import prices
-from data.database import SCHEMA
+from data.database import SCHEMA, initialize_database
 
 
 class CatalogBasketTests(unittest.TestCase):
@@ -33,6 +33,13 @@ class CatalogBasketTests(unittest.TestCase):
                          "Président 125 г", 12, 200, None, 200, False, "sofia.csv", 41),
                     ],
                 )
+
+                initialize_database(connection)
+                initialize_database(connection)
+                product_count, retailer_count = connection.execute("""
+                    SELECT count(*), sum(len(retailer_codes)) FROM staple_products
+                """).fetchone()
+                self.assertEqual((product_count, retailer_count), (28, 60))
 
             product_id = "president-butter-125g"
             request = BasketRequest(city="07079", items=[{"product_id": product_id, "quantity": 2}])

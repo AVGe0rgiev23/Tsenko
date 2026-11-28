@@ -48,10 +48,18 @@ def get_price(chain: str, store: str, product_code: str, date: date | str) -> di
     return rows[0] if rows else None
 
 
-def get_catalog_prices(city: str, retailer_codes: tuple[tuple[str, str], ...]) -> list[dict]:
+def list_staple_products() -> list[dict]:
+    return _query("""
+        SELECT id, name, category, package_amount * package_count AS size, package_unit AS unit
+        FROM staple_products ORDER BY display_order, id
+    """)
+
+
+def get_catalog_prices(city: str) -> list[dict]:
     return _query("""
         WITH catalog AS (
-            SELECT unnest($2::VARCHAR[]) AS chain, unnest($3::VARCHAR[]) AS product_code
+            SELECT staple_products.id AS product_id, category, match_level, code.chain, code.product_code
+            FROM staple_products CROSS JOIN UNNEST(retailer_codes) AS mappings(code)
         ), latest AS (
             SELECT max(date) AS date FROM prices WHERE city_code = $1
         ), city_prices AS (
@@ -60,10 +68,11 @@ def get_catalog_prices(city: str, retailer_codes: tuple[tuple[str, str], ...]) -
         ), stores AS (
             SELECT DISTINCT chain, store FROM city_prices
         ), offers AS (
-            SELECT city_prices.* FROM city_prices JOIN catalog USING (chain, product_code)
+            SELECT city_prices.*, catalog.product_id, catalog.match_level
+            FROM city_prices JOIN catalog USING (chain, product_code, category)
         )
         SELECT latest.date, coalesce(settlements.name, $1) AS city_name,
-               stores.chain, stores.store, offers.product_code, offers.category,
+               stores.chain, stores.store, offers.product_id, offers.match_level,
                offers.regular_cents, offers.promo_cents, offers.effective_cents,
                offers.source_file, offers.source_row
         FROM latest
@@ -72,7 +81,7 @@ def get_catalog_prices(city: str, retailer_codes: tuple[tuple[str, str], ...]) -
         LEFT JOIN offers USING (chain, store)
         WHERE latest.date IS NOT NULL
         ORDER BY stores.chain, stores.store, offers.product_code
-    """, [city, [chain for chain, _ in retailer_codes], [code for _, code in retailer_codes]])
+    """, [city])
 
 
 def list_anomalies(type: str | None = None, chain: str | None = None,

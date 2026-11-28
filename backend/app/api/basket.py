@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from backend.app.api.errors import ApiError
 from backend.app.services.basket import Offer, compare_basket
-from backend.app.services.staples import PRODUCTS, CatalogSnapshot, load_catalog_snapshot
+from backend.app.services.staples import CatalogSnapshot, load_catalog_snapshot
 
 
 router = APIRouter()
@@ -44,7 +44,7 @@ def _source(offer: Offer) -> dict[str, str | int]:
 def products(city: Annotated[CityCode, Query()]) -> dict:
     snapshot = _snapshot(city)
     items = []
-    for product_id, product in PRODUCTS.items():
+    for product_id, product in snapshot.products.items():
         prices = []
         for store_id, store_prices in snapshot.prices_by_store.items():
             price = store_prices.get(product_id)
@@ -58,27 +58,19 @@ def products(city: Annotated[CityCode, Query()]) -> dict:
                 "match_level": price.offer.confidence,
                 "source": _source(price.offer),
             })
-        package = product["package"]
-        items.append({
-            "id": product_id,
-            "name": product["name"],
-            "category": product["category"],
-            "size": package["amount"] * package["count"],
-            "unit": package["unit"],
-            "prices": prices,
-        })
+        items.append({**product, "prices": prices})
     return {"city": snapshot.city, "date": snapshot.date.isoformat(), "products": items}
 
 
 @router.post("/basket")
 def basket(request: BasketRequest) -> dict:
+    snapshot = _snapshot(request.city)
     quantities = {}
     for item in request.items:
-        if item.product_id not in PRODUCTS:
+        if item.product_id not in snapshot.products:
             raise ApiError("bad_request", "Кошницата съдържа продукт извън каталога.")
         quantities[item.product_id] = quantities.get(item.product_id, 0) + item.quantity
 
-    snapshot = _snapshot(request.city)
     comparison = compare_basket(
         quantities,
         {store_id: {product_id: price.offer for product_id, price in prices.items()}
