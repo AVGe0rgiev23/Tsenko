@@ -9,6 +9,7 @@
 
 import { getDeviceId } from '@/lib/deviceId';
 
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import { ApiError } from './errors';
@@ -44,8 +45,9 @@ async function receiptForm(photoUri: string): Promise<FormData> {
     const blob = await (await fetch(photoUri)).blob();
     form.append('photo', blob, 'receipt.jpg');
   } else {
-    // React Native's FormData takes {uri, name, type} for files.
-    form.append('photo', { uri: photoUri, name: 'receipt.jpg', type: 'image/jpeg' } as unknown as Blob);
+    // Expo replaces fetch with expo/fetch, which rejects React Native's {uri, name, type}
+    // parts ("Unsupported FormDataPart"). It reads an expo-file-system File (bytes, name, type).
+    form.append('photo', new File(photoUri) as unknown as Blob);
   }
   return form;
 }
@@ -66,7 +68,9 @@ async function send(path: string, init: RequestInit, timeoutMs: number): Promise
   try {
     const headers = { ...(init.headers as Record<string, string> | undefined), 'X-Device-Id': await getDeviceId() };
     res = await fetch(`${BASE}${path}`, { ...init, headers, signal: controller.signal });
-  } catch {
+  } catch (e) {
+    // The user sees "offline"; the real cause (e.g. a bad request body) goes to the dev console.
+    if (__DEV__) console.warn(`[api] ${init.method ?? 'GET'} ${path} failed:`, e);
     throw controller.signal.aborted ? new ApiError(TIMEOUT, null, 'timeout') : new ApiError(OFFLINE, null, 'offline');
   } finally {
     clearTimeout(timer);
