@@ -33,10 +33,10 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading,
   return (
     <AnimatedPressable
       onPressIn={() => {
-        if (!reduce) scale.set(withSpring(0.96, { damping: 15, stiffness: 400 }));
+        if (!reduce) scale.set(withSpring(0.98, { damping: 20, stiffness: 400 }));
       }}
       onPressOut={() => {
-        scale.set(withSpring(1, { damping: 10, stiffness: 300 }));
+        scale.set(withSpring(1, { damping: 20, stiffness: 300 }));
       }}
       onPress={() => {
         if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { MAX_QUANTITY } from '@/lib/basket';
@@ -42,7 +42,7 @@ export function QuantityStepper({ quantity, onChange: change, productName }: Pro
 
   return (
     <Animated.View
-      entering={ZoomIn.springify().damping(14)}
+      entering={FadeIn.duration(150)}
       style={[styles.stepper, { backgroundColor: p.accent }]}
       accessibilityLabel={`${productName}: ${quantity} бр.`}>
       <Pressable
@@ -52,7 +52,7 @@ export function QuantityStepper({ quantity, onChange: change, productName }: Pro
         style={({ pressed }) => [styles.step, { opacity: pressed ? 0.6 : 1 }]}>
         <AppText style={[styles.sign, { color: p.onAccent }]}>−</AppText>
       </Pressable>
-      <Animated.View key={quantity} entering={ZoomIn.duration(180)}>
+      <Animated.View key={quantity} entering={FadeIn.duration(120)}>
         <AppText
           variant="strong"
           style={[styles.qty, { color: p.onAccent }]}

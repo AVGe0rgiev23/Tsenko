@@ -59,14 +59,13 @@ export function CenkoFace({ mood = 'neutral', size = 64, nudge, busy = false }: 
     if (lastMood.current === mood) return;
     lastMood.current = mood;
     if (reduce) return;
-    scale.set(withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, { damping: 7, stiffness: 260 })));
+    scale.set(withSequence(withTiming(0.94, { duration: 100 }), withSpring(1, { damping: 18, stiffness: 220 })));
     if (mood === 'angry') {
       tilt.set(withSequence(
-        withTiming(-9, { duration: 70 }),
-        withTiming(9, { duration: 70 }),
-        withTiming(-7, { duration: 70 }),
-        withTiming(7, { duration: 70 }),
-        withTiming(0, { duration: 70 }),
+        withTiming(-4, { duration: 80 }),
+        withTiming(4, { duration: 80 }),
+        withTiming(-2, { duration: 80 }),
+        withTiming(0, { duration: 80 }),
       ));
     }
   }, [mood, reduce, scale, tilt]);
@@ -77,12 +76,12 @@ export function CenkoFace({ mood = 'neutral', size = 64, nudge, busy = false }: 
     if (Object.is(lastNudge.current, nudge)) return;
     lastNudge.current = nudge;
     if (reduce) return;
-    hop.set(withSequence(withTiming(-size * 0.22, { duration: 120 }), withSpring(0, { damping: 6, stiffness: 300 })));
+    hop.set(withSequence(withTiming(-size * 0.08, { duration: 110 }), withTiming(0, { duration: 180 })));
   }, [nudge, reduce, size, hop]);
 
   const style = useAnimatedStyle(() => ({
     transform: [
-      { translateY: hop.get() - float.get() * size * (busy ? 0.08 : 0.06) },
+      { translateY: hop.get() - float.get() * size * (busy ? 0.05 : 0.035) },
       { rotate: `${tilt.get()}deg` },
       { scale: scale.get() },
     ],

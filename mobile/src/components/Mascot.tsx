@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withRepeat,
   withTiming,
-  ZoomIn,
+  FadeIn,
 } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
@@ -35,13 +35,13 @@ export function Mascot({ says, size = 220, variant = 'full' }: Props) {
   }, [reduce, float]);
   // He floats and sways a little; the bubble floats with him, as on the website.
   const floatStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -float.get() * 10 }, { rotate: `${(float.get() - 0.5) * 3}deg` }],
+    transform: [{ translateY: -float.get() * 6 }, { rotate: `${(float.get() - 0.5) * 2}deg` }],
   }));
   return (
     <Animated.View style={[styles.root, floatStyle]}>
       {says ? (
         <Animated.View
-          entering={ZoomIn.springify().delay(400)}
+          entering={FadeIn.duration(300).delay(400)}
           style={[styles.bubble, { backgroundColor: p.surface, borderColor: p.line }]}>
           <AppText variant="strong" style={styles.bubbleText}>
             {says}
