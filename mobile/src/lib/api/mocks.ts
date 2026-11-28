@@ -180,24 +180,77 @@ const RECEIPT: ReceiptResponse = {
   summary: { checked: 3, mismatched: 1, total_difference: 0.4 },
 };
 
+// The first three rows are real (27.11.2026 archive, copied from the backend's
+// SAMPLE_ANOMALIES); the rest are made up so every section has something to show.
+// The counts are the verified totals for 27.11.2026 from the team doc (§2).
+const AUDIT_DATE = '2026-11-27';
+const auditSource = (file: string, row?: number) => ({ file, date: AUDIT_DATE, ...(row ? { row } : {}) });
+
 const AUDIT: AuditResponse = {
-  date: DATE,
+  date: AUDIT_DATE,
+  counts: {
+    zero_price: 376,
+    promo_above_regular: 102,
+    promo_equals_regular: 6138,
+    duplicate_row: 3326,
+    broken_header: 1,
+  },
   items: [
+    {
+      kind: 'promo_above_regular',
+      chain: 'HIT-MAX (ХИТ ХИПЕРМАРКЕТ ЕООД)',
+      store_name: 'ОНЛАЙН МАГАЗИН ГЛАДЕН.БГ - СОФИЯ, ЖК МЛАДОСТ 2',
+      product_name: 'КРАВЕ СИРЕНЕ САЯНА',
+      details: 'Цена на дребно 6.59, „промоция“ 6.89',
+      source: auditSource('HIT-MAX (ХИТ ХИПЕРМАРКЕТ ЕООД)_131016929.csv'),
+    },
+    {
+      kind: 'zero_price',
+      chain: 'Кауфланд България',
+      store_name: 'Кауфланд София-Младост -  rp.София,ул. Филип Аврамов 3',
+      product_name: 'Ябълки Йонапринс кг',
+      details: 'Цена на дребно 0, цена в промоция 0.79',
+      source: auditSource('Кауфланд България_131129282.csv'),
+    },
+    {
+      kind: 'broken_header',
+      chain: 'ОГАФАРМ (ЕВАРОС ЕООД)',
+      store_name: null,
+      product_name: null,
+      details: 'Заглавният ред и стойностите съдържат интервал преди кавичките',
+      source: auditSource('ОГАФАРМ (ЕВАРОС ЕООД)_106609436.csv'),
+    },
     {
       kind: 'promo_above_regular',
       chain: 'Lilly Drogerie',
       store_name: 'Лили Дрогерие Бургас',
       product_name: 'Шампоан Garnier',
-      details: 'Редовна цена 2,49 €, „промоция“ 3,29 €',
-      source: { file: 'Лили Дрогерие.csv', date: DATE },
+      details: '„Промоция“ 3.29 е по-висока от редовната цена',
+      source: auditSource('Лили Дрогерие (mock).csv', 1204),
+    },
+    ...['Банани кг', 'Домати чери 250 г', 'Краставици кг', 'Лук кромид кг', 'Картофи кг', 'Мандарини кг'].map((p, i) => ({
+      kind: 'zero_price' as const,
+      chain: 'Кауфланд България',
+      store_name: 'Кауфланд Бургас Меден Рудник',
+      product_name: p,
+      details: 'Цена на дребно 0',
+      source: auditSource('Кауфланд (mock).csv', 300 + i * 17),
+    })),
+    {
+      kind: 'promo_equals_regular',
+      chain: 'Billa',
+      store_name: 'Билла Бургас ул. Демокрация',
+      product_name: 'Кисело мляко 400 г',
+      details: '„Промоция“ 1.19, равна на редовната цена',
+      source: auditSource('Билла (mock).csv', 880),
     },
     {
-      kind: 'zero_price',
+      kind: 'duplicate_row',
       chain: 'Минимарт',
       store_name: 'Минимарт Бургас',
       product_name: 'Захар 1 кг',
-      details: 'Цена на дребно 0,00 €',
-      source: { file: 'Минимарт.csv', date: DATE },
+      details: 'Продукт 100231 е подаден повече от веднъж за този обект',
+      source: auditSource('Минимарт (mock).csv', 45),
     },
   ],
 };

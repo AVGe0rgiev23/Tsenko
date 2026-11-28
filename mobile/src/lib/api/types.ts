@@ -143,6 +143,7 @@ export type AuditKind =
   | "zero_price"
   | "non_numeric_price"
   | "promo_above_regular"
+  | "promo_equals_regular" // in the backend contract 4; was missing here
   | "duplicate_row"
   | "broken_header"
   | "invalid_category"
@@ -158,6 +159,12 @@ export interface AuditItem {
 }
 
 export interface AuditResponse {
-  date: string;
-  items: AuditItem[];
+  date: string | null; // null when nothing is loaded
+  items: AuditItem[]; // at most `limit` (default 200), most telling first
+  /**
+   * PROPOSAL (not in the backend yet): how many anomalies of each kind the day
+   * has in total. `items` is cut at the limit, so counting it can be too low.
+   * Without this the app counts `items` and says „поне 200“ when it hit the limit.
+   */
+  counts?: Partial<Record<AuditKind, number>>;
 }
