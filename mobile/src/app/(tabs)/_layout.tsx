@@ -1,9 +1,10 @@
-import { Link, Tabs } from 'expo-router';
+import { Link, Redirect, Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CityChip } from '@/components/CityChip';
+import { useOnboarding } from '@/lib/onboarding';
 import { font } from '@/theme/fonts';
 import { usePalette } from '@/theme/ThemeProvider';
 
@@ -11,6 +12,10 @@ import { usePalette } from '@/theme/ThemeProvider';
 export default function TabLayout() {
   const p = usePalette();
   const insets = useSafeAreaInsets();
+  const { done } = useOnboarding();
+
+  // The first time the app opens, show the welcome screen first (only once).
+  if (!done) return <Redirect href="/welcome" />;
 
   return (
     <Tabs
