@@ -8,10 +8,13 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from ..services.ai_client import AIClient, AIUnavailable, make_ai_client
+from ..services.image_prep import NotAnImage, prepare_image
 from ..services.rate_limit import RateLimiter
+from ..services.result_cache import ResultCache
 from ..services.receipt_check import Comparer, ReceiptUnreadable, check_receipt, not_compared
 from .errors import ApiError
 
@@ -19,6 +22,7 @@ MAX_PHOTO_BYTES = 10 * 1024 * 1024
 
 router = APIRouter()
 limiter = RateLimiter(per_minute=10, daily_cap=500)
+result_cache = ResultCache()
 
 
 class AISettings(BaseSettings):
@@ -54,6 +58,10 @@ def get_limiter() -> RateLimiter:
     return limiter
 
 
+def get_cache() -> ResultCache:
+    return result_cache
+
+
 def sniff_image(head: bytes) -> str | None:
     if head.startswith(b"\xff\xd8\xff"):
         return "image/jpeg"
@@ -85,26 +93,42 @@ async def post_receipt(
     compare: Comparer = Depends(get_comparer),
     data_range: tuple[date, date] | None = Depends(get_data_range),
     rate: RateLimiter = Depends(get_limiter),
+    cache: ResultCache = Depends(get_cache),
 ):
-    device = request.headers.get("x-device-id") or (request.client.host if request.client else "?")
-    if not rate.allow(device[:64]):
-        raise ApiError("rate_limited")
-
-    image = await _read_limited(photo)
-    mime = sniff_image(image[:16])
-    if mime is None:
-        if _is_heic(image[:16]):
+    upload = await _read_limited(photo)
+    if sniff_image(upload[:16]) is None:
+        if _is_heic(upload[:16]):
             raise ApiError(
                 "unsupported_photo",
                 "Снимката е във формат HEIC. Изберете JPEG в настройките или снимайте отново.",
             )
         raise ApiError("unsupported_photo")
 
+    # The same photo again (demo re-run, double tap) costs no AI quota.
+    key = cache.key(upload)
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+
+    device = request.headers.get("x-device-id") or (request.client.host if request.client else "?")
+    if not rate.allow(device[:64]):
+        raise ApiError("rate_limited")
+
     try:
-        return check_receipt(image, mime, ai, compare, data_range)
+        image, mime = prepare_image(upload)
+    except NotAnImage as exc:
+        raise ApiError("unsupported_photo") from exc
+    finally:
+        del upload
+
+    try:
+        # The AI call blocks for seconds; keep it off the event loop.
+        result = await run_in_threadpool(check_receipt, image, mime, ai, compare, data_range)
     except AIUnavailable as exc:
         raise ApiError("ai_unavailable") from exc
     except ReceiptUnreadable as exc:
         raise ApiError("receipt_unreadable") from exc
     finally:
         del image
+    cache.put(key, result)
+    return result

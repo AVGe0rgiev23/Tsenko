@@ -1,4 +1,7 @@
+import io
 import unittest
+
+from PIL import Image
 
 from fastapi.testclient import TestClient
 
@@ -7,11 +10,21 @@ from backend.app.api.audit import get_list_anomalies
 from backend.app.main import app
 from backend.app.services.ai_client import FakeAIClient
 from backend.app.services.match_suggest import suggest_match
+from backend.app.services.image_prep import MAX_SIDE_PX, prepare_image
 from backend.app.services.rate_limit import RateLimiter
+from backend.app.services.result_cache import ResultCache
 from backend.app.services.receipt_models import MatchCandidate
 from backend.app.services.receipt_reader import RAW_SCHEMA_EXAMPLE
 
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
+
+
+def make_jpeg(size=(400, 800), color="white"):
+    out = io.BytesIO()
+    Image.new("RGB", size, color).save(out, format="JPEG")
+    return out.getvalue()
+
+
+JPEG = make_jpeg()
 HEIC = b"\x00\x00\x00\x18ftypheic" + b"\x00" * 64
 GOOD_RAW = {**RAW_SCHEMA_EXAMPLE, "unreadable": []}
 
@@ -37,7 +50,9 @@ class ReceiptApiTest(unittest.TestCase):
             receipt_api.get_ai_client: lambda: self.ai,
             receipt_api.get_comparer: lambda: compare_one_higher,
             receipt_api.get_limiter: lambda: RateLimiter(per_minute=100, daily_cap=100),
+            receipt_api.get_cache: lambda: self.cache,
         }
+        self.cache = ResultCache()
         self.client = TestClient(app, raise_server_exceptions=False)
 
     def tearDown(self):
@@ -75,7 +90,7 @@ class ReceiptApiTest(unittest.TestCase):
         self.assertIn("HEIC", res.json()["message"])
 
     def test_too_large(self):
-        res = self.post(JPEG + b"\x00" * (10 * 1024 * 1024))
+        res = self.post(b"\xff\xd8\xff" + b"\x00" * (10 * 1024 * 1024))
         self.assertEqual(res.status_code, 413)
 
     def test_missing_photo_is_bad_request(self):
@@ -97,9 +112,42 @@ class ReceiptApiTest(unittest.TestCase):
     def test_rate_limit_is_per_device(self):
         app.dependency_overrides[receipt_api.get_limiter] = lambda: limiter
         limiter = RateLimiter(per_minute=1, daily_cap=100)
-        self.assertEqual(self.post(headers={"X-Device-Id": "a"}).status_code, 200)
-        self.assertEqual(self.post(headers={"X-Device-Id": "a"}).status_code, 429)
-        self.assertEqual(self.post(headers={"X-Device-Id": "b"}).status_code, 200)
+        self.assertEqual(self.post(make_jpeg(color="red"), headers={"X-Device-Id": "a"}).status_code, 200)
+        self.assertEqual(self.post(make_jpeg(color="blue"), headers={"X-Device-Id": "a"}).status_code, 429)
+        self.assertEqual(self.post(make_jpeg(color="green"), headers={"X-Device-Id": "b"}).status_code, 200)
+
+    def test_same_photo_twice_uses_the_ai_once(self):
+        first, second = self.post(), self.post()
+        self.assertEqual(first.json(), second.json())
+        self.assertEqual(self.ai.calls, 1)
+
+    def test_errors_are_not_cached(self):
+        self.ai.receipt = None
+        self.assertEqual(self.post().status_code, 503)
+        self.ai.receipt = GOOD_RAW
+        self.assertEqual(self.post().status_code, 200)
+
+    def test_jpeg_header_with_garbage_body_is_rejected(self):
+        res = self.post(b"\xff\xd8\xff\xe0" + b"\x00" * 64)
+        self.assertEqual(res.status_code, 415)
+
+
+class ImagePrepTest(unittest.TestCase):
+    def test_large_photo_is_shrunk_and_exif_dropped(self):
+        out = io.BytesIO()
+        exif = Image.Exif()
+        exif[0x010F] = "PhoneMaker"
+        Image.new("RGB", (4000, 3000)).save(out, format="JPEG", exif=exif)
+        data, mime = prepare_image(out.getvalue())
+        with Image.open(io.BytesIO(data)) as img:
+            self.assertEqual(max(img.size), MAX_SIDE_PX)
+            self.assertEqual(dict(img.getexif()), {})
+        self.assertEqual(mime, "image/jpeg")
+
+    def test_png_becomes_jpeg(self):
+        out = io.BytesIO()
+        Image.new("RGBA", (100, 100)).save(out, format="PNG")
+        self.assertEqual(prepare_image(out.getvalue())[1], "image/jpeg")
 
 
 class RateLimiterTest(unittest.TestCase):

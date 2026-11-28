@@ -13,6 +13,7 @@ from pathlib import Path
 
 from backend.app.api.receipt import get_ai_client, sniff_image
 from backend.app.services.ai_client import AIUnavailable, parse_json_reply
+from backend.app.services.image_prep import NotAnImage, prepare_image
 from backend.app.services.receipt_reader import build_receipt
 from backend.app.services.receipt_validation import validate_receipt
 
@@ -25,6 +26,11 @@ def main(paths: list[str]) -> int:
         print(f"\n=== {path} ({mime}, {len(image) // 1024} KB)")
         if mime is None:
             print("not a JPEG/PNG/WebP file")
+            continue
+        try:
+            image, mime = prepare_image(image)
+        except NotAnImage as exc:
+            print(f"not a readable image: {exc}")
             continue
         try:
             raw = parse_json_reply(ai.transcribe_receipt(image, mime))
