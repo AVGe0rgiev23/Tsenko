@@ -35,6 +35,7 @@ export const promo = {
   date: "26.11.2026",
   products: 27,
   stores: 216,
+  rowsAboveRegular: 466, // brief §4, "Known data quirks"
   equalRows: 6_342,
   example: { product: "Шампоан Garnier", chain: "Lilly Drogerie", regular: 2.49, promo: 3.29 },
 };

@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // lang="bg" also turns on the Bulgarian letterforms of Manrope (д, т, л…), on purpose.
-    <html lang="bg" className={`${manrope.variable} scroll-smooth`}>
+    <html lang="bg" className={manrope.variable}>
       <head>
         {/* Theme colours from src/design/tokens.ts (static, trusted string). */}
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />

@@ -25,19 +25,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ticker strip (components/landing/Ticker.tsx): two copies slide left forever. */
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.ticker-track {
-  animation: ticker 40s linear infinite;
-}
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-  }
   html {
     scroll-behavior: auto;
   }

@@ -1,15 +1,27 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 import { ArrowIcon } from "@/components/ui/Button";
 import { Mascot } from "@/components/ui/Mascot";
 import { CountUp, EASE_OUT, RevealWords } from "@/components/motion/Motion";
 import { butter, daily, SOURCE } from "@/content/facts";
 
 export function Hero() {
+  // As you scroll away, the hero drifts up and fades; the avatar lags behind.
+  const topRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: topRef, offset: ["start start", "end start"] });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.15]);
+  const mascotY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+
   return (
     <section className="relative">
-      <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <motion.div
+        ref={topRef}
+        style={{ y: textY, opacity: textOpacity }}
+        className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_320px]"
+      >
         <div className="flex flex-col gap-8">
           <motion.p
             className="flex items-center gap-2.5 text-[13px] font-semibold text-muted"
@@ -63,13 +75,14 @@ export function Hero() {
 
         <motion.div
           className="order-first justify-self-start lg:order-none lg:justify-self-end"
+          style={{ y: mascotY }}
           initial={{ opacity: 0, scale: 0.92, rotate: -3 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.6 }}
         >
           <Mascot />
         </motion.div>
-      </div>
+      </motion.div>
 
       <ButterScale />
       <p className="sr-only">
