@@ -101,6 +101,60 @@ def _parse_qty(text: Any) -> Decimal:
     return value
 
 
+def _product_amounts(item: Any) -> tuple[Decimal, int, int] | None:
+    """(qty, printed unit price, line total) of a product line, or None if any is missing."""
+    try:
+        if not isinstance(item, dict) or item.get("is_discount"):
+            return None
+        price = str(item.get("unit_price") or "").strip()
+        if not price:
+            return None
+        return _parse_qty(item.get("qty", "1")), parse_price_cents(price), parse_price_cents(str(item.get("line_total", "")))
+    except (ValueError, InvalidOperation, TypeError):
+        return None
+
+
+def _adds_up(qty: Decimal, unit_cents: int, total_cents: int) -> bool:
+    return abs(qty * unit_cents - total_cents) <= 1  # one cent of rounding
+
+
+def _is_comment(item: dict[str, Any]) -> bool:
+    """A "#..." line with no amount: a non-fiscal comment such as "#Lidl Plus купон"."""
+    return str(item.get("text") or "").lstrip().startswith("#") and not str(item.get("line_total") or "").strip()
+
+
+def _realign_quantity_lines(items: list[Any]) -> list[Any]:
+    """Move a "Q x P" line down to the product it belongs to.
+
+    Lidl prints "0,388 x 1,89" on its own line ABOVE the product. The model sometimes
+    gives it to the product above instead, so every weighed or multi-pack line is off
+    by one. When Q × P does not add up to its own line's total but exactly matches the
+    total of the next product, it belongs to that product. Pure arithmetic: nothing is
+    moved unless the printed numbers prove it. Works from the bottom up, so a whole
+    shifted run is put right.
+    """
+    items = [dict(i) if isinstance(i, dict) else i for i in items]
+    products = [n for n, i in enumerate(items) if isinstance(i, dict) and not i.get("is_discount")]
+    for here, below in reversed(list(zip(products, products[1:]))):
+        amounts = _product_amounts(items[here])
+        if amounts is None or amounts[0] == 1:
+            continue
+        qty, unit_cents, total_cents = amounts
+        try:
+            below_total = parse_price_cents(str(items[below].get("line_total", "")))
+        except ValueError:
+            continue
+        if _adds_up(qty, unit_cents, total_cents) or not _adds_up(qty, unit_cents, below_total):
+            continue
+        current = _product_amounts(items[below])
+        if current is not None and _adds_up(*current):
+            continue  # the line below already has its own printed price that adds up
+        for key in ("qty", "unit", "unit_price"):
+            items[below][key] = items[here].get(key)
+        items[here].update(qty="1", unit="pcs", unit_price="")
+    return items
+
+
 def build_receipt(raw: dict[str, Any]) -> Receipt:
     """Build a Receipt from the model's raw JSON. Never raises on bad content."""
     review: list[ReviewItem] = []
@@ -124,7 +178,9 @@ def build_receipt(raw: dict[str, Any]) -> Receipt:
         review.append(ReviewItem(reason="общата сума не се чете"))
 
     # line_no is the position on the printed receipt, so the user can find it.
-    for line_no, item in enumerate(raw.get("lines") or [], start=1):
+    for line_no, item in enumerate(_realign_quantity_lines(list(raw.get("lines") or [])), start=1):
+        if isinstance(item, dict) and _is_comment(item):
+            continue
         try:
             line_total = parse_price_cents(str(item.get("line_total", "")))
             is_discount = bool(item.get("is_discount")) or line_total < 0

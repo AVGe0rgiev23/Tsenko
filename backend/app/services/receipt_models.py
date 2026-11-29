@@ -78,17 +78,18 @@ NO_MATCH = MatchSuggestion(product_code=None, reason="no suitable candidate", co
 def parse_price_cents(text: str) -> int:
     """Convert a price as printed on a Bulgarian receipt to cents.
 
-    Accepts "2,99", "2.99", "1 234,50", "1.234,50", "1,234.50", "12" and an
-    optional trailing currency ("€", "EUR", "лв"). Raises ValueError for anything
+    Accepts "2,99", "2.99", "1 234,50", "1.234,50", "1,234.50", "12", a minus
+    before or after the number ("-0,08", "0,08-") and an optional trailing currency ("€", "EUR", "лв"). Raises ValueError for anything
     else, so a misread price is never silently turned into a number.
     """
     cleaned = text.strip().replace(" ", " ")
     for suffix in ("€", "EUR", "eur", "лв.", "лв", "BGN"):
         if cleaned.endswith(suffix):
             cleaned = cleaned[: -len(suffix)].strip()
-    negative = cleaned.startswith("-")
+    # Lidl prints discounts with the minus after the number: "0,08-".
+    negative = cleaned.startswith("-") or cleaned.endswith("-")
     if negative:
-        cleaned = cleaned[1:].strip()
+        cleaned = cleaned.strip("-").strip()
     cleaned = cleaned.replace(" ", "")
     if not cleaned or any(ch not in "0123456789.," for ch in cleaned):
         raise ValueError(f"not a price: {text!r}")
