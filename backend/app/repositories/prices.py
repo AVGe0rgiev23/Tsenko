@@ -51,7 +51,7 @@ def get_price(chain: str, store: str, product_code: str, date: date | str) -> di
 def list_staple_products() -> list[dict]:
     return _query("""
         SELECT id, name, category, package_amount * package_count AS size, package_unit AS unit
-        FROM staple_products ORDER BY display_order, id
+        FROM staple_products ORDER BY category, display_order, id
     """)
 
 

@@ -39,7 +39,7 @@ class CatalogBasketTests(unittest.TestCase):
                 product_count, retailer_count = connection.execute("""
                     SELECT count(*), sum(len(retailer_codes)) FROM staple_products
                 """).fetchone()
-                self.assertEqual((product_count, retailer_count), (28, 60))
+                self.assertEqual((product_count, retailer_count), (100, 205))
 
             product_id = "president-butter-125g"
             request = BasketRequest(city="07079", items=[{"product_id": product_id, "quantity": 2}])
