@@ -27,7 +27,7 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from backend.app.repositories import prices
-from data.database import DATABASE_PATH
+from data.database import DATABASE_PATH, MOTHERDUCK_DATABASE
 
 
 class _AI(BaseSettings):
@@ -51,7 +51,10 @@ def lan_ip() -> str:
 
 def check() -> list[str]:
     problems = []
-    if not DATABASE_PATH.is_file():
+    if MOTHERDUCK_DATABASE:
+        first, last = prices.loaded_date_range()
+        print(f"database: MotherDuck {MOTHERDUCK_DATABASE} — days {first} to {last}")
+    elif not DATABASE_PATH.is_file():
         problems.append(f"no database at {DATABASE_PATH}: run `python -m data.ingest <first-day> <last-day>` first")
     else:
         first, last = prices.loaded_date_range()

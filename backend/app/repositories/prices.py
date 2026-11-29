@@ -1,17 +1,36 @@
+import threading
 from datetime import date
 
 import duckdb
 
-from data.database import DATABASE_PATH
+from data.database import DATABASE_PATH, MOTHERDUCK_DATABASE, motherduck_token
+
+_remote: duckdb.DuckDBPyConnection | None = None
+_remote_lock = threading.Lock()
+
+
+def _remote_connection() -> duckdb.DuckDBPyConnection:
+    """One shared connection to MotherDuck; opening one per request takes seconds."""
+    global _remote
+    with _remote_lock:
+        if _remote is None:
+            _remote = duckdb.connect(MOTHERDUCK_DATABASE, config={"motherduck_token": motherduck_token()})
+        return _remote
+
+
+def _rows(result) -> list[dict]:
+    columns = [column[0] for column in result.description]
+    return [dict(zip(columns, row)) for row in result.fetchall()]
 
 
 def _query(sql: str, parameters=()) -> list[dict]:
+    if MOTHERDUCK_DATABASE:
+        with _remote_connection().cursor() as cursor:
+            return _rows(cursor.execute(sql, parameters))
     if not DATABASE_PATH.is_file():
         return []
     with duckdb.connect(str(DATABASE_PATH), read_only=True, config={"threads": 4}) as connection:
-        result = connection.execute(sql, parameters)
-        columns = [column[0] for column in result.description]
-        return [dict(zip(columns, row)) for row in result.fetchall()]
+        return _rows(connection.execute(sql, parameters))
 
 
 def list_cities() -> list[dict]:

@@ -78,3 +78,23 @@ has 376 zero-price rows. Kaufland supplied 375. The other is in
 `СИБИЕС МАРКЕТ (СИБИЕС ООД)_123587860.csv`, line 19265.
 Read any live receipt figures from the actual comparison response, with its
 date and official source rows.
+
+## Shared database on MotherDuck
+
+By default every machine has its own `data/prices.duckdb`. To share one copy
+between all laptops, upload a local database to MotherDuck once:
+
+```sh
+python -m data.ingest 2026-11-15 2026-11-28        # load locally (fast)
+python -m data.publish_motherduck --name tsenko    # replaces md:tsenko with a full copy
+```
+
+Then, on every machine that runs the backend, put in the root `.env`:
+
+```
+TSENKO_DATABASE=md:tsenko
+MOTHERDUCK_TOKEN=<token from app.motherduck.com, Settings, Access tokens>
+```
+
+Without these two lines the backend keeps using the local file. To add new days,
+load them locally and publish again. The token is a secret: never commit it.
