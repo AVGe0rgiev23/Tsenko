@@ -111,6 +111,15 @@ def compare_receipt(receipt: Receipt, *, ai: AIClient | None = None) -> dict[str
             summary["not_found"] += 1
         else:
             reported = row["effective_cents"]
+            # Two honest readings of what was paid per unit: after the discounts
+            # printed under the line (store promotions), or the shelf price before
+            # them (loyalty coupons such as Lidl Plus are not in the official file).
+            # Compare with the one closer to the reported price.
+            if line.unit_price_printed and line.discount_cents:
+                paid = min((paid, line.unit_price_cents), key=lambda value: abs(value - reported))
+            elif line.unit_price_printed and abs(line.unit_price_cents - reported) < abs(paid - reported):
+                paid = line.unit_price_cents  # printed price avoids total / weight rounding
+            result["paid_cents"] = paid
             difference = paid - reported
             if difference == 0:
                 status = "match"
